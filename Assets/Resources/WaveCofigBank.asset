@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8334b0b388ae3934c8a0c1757163ad48, type: 3}
+  m_Name: WaveCofigBank
+  m_EditorClassIdentifier: 
+  Waves:
+  - {fileID: 11400000, guid: c5ef78d9c90d32d44bbc1a720e547e4d, type: 2}
+  - {fileID: 11400000, guid: 9873f7821851e0a45b3566fcc9873008, type: 2}
+  - {fileID: 11400000, guid: 39f03613b1a3dd34d9944a09e9235908, type: 2}
