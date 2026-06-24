@@ -145,7 +145,7 @@ namespace TowerDefense.Bootstrap
             {
                 _towerSelectionUI = new TowerSelectionUIView(
                     buttonContainer: towerSelRoot.Find("ButtonContainer"),
-                    towerButtonPrefab: Resources.Load<GameObject>("UI/TowerButton"),
+                    towerButtonPrefab: Resources.Load<GameObject>("_UI/ButtonContainer"),
                     feedbackText: towerSelRoot.Find("FeedbackText")?.GetComponent<TextMeshProUGUI>(),
                     previewIndicator: GameObject.Find("PlacementPreview"),
                     eventBus: eventBus,
