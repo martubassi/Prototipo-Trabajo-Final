@@ -17,7 +17,7 @@ MonoBehaviour:
   BaseHealth: 100
   BaseSpeed: 3
   BaseDamage: 1
-  GoldReward: 10
+  GoldReward: 50
   HealthMultiplier: 1
   SpeedMultiplier: 1
   SpawnPoints:

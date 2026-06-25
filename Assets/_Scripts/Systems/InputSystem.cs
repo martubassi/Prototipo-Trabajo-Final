@@ -48,6 +48,8 @@ namespace TowerDefense.Systems
             }
 
             if (!_isPlacing) return;
+           
+            
 
             // --- Preview y colocacion de torreta ---
             Ray ray = _camera.ScreenPointToRay(Input.mousePosition);
@@ -65,6 +67,7 @@ namespace TowerDefense.Systems
                     });
                 }
             }
+            Debug.Log($"[Input] isPlacing=true | LayerMask={_terrainLayer.value} | RaycastHit={hit} | MousePos={Input.mousePosition}");
 
             // Click derecho cancela
             if (Input.GetMouseButtonDown(1))

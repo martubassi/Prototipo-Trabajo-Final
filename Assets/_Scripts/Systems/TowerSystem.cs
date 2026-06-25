@@ -1,16 +1,4 @@
-// ============================================================
-//  TowerSystem.cs  —  Systems/
-//  Clase C# pura. Implementa IUpdatable e ITowerService.
-//
-//  Cambios 3D:
-//    - Usa LookAtFlat() en vez de UpdateRotationToward()
-//      para rotar solo en el plano XZ (Y up)
-//    - FireRate se expresa como disparos/segundo
-//    - SpawnPos del proyectil sale del canon de la torreta
-//      usando un offset 3D correcto (Vector3.up * altura)
-// ============================================================
-
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using UnityEngine;
 using TowerDefense.Core;
 using TowerDefense.Data;
@@ -32,10 +20,8 @@ namespace TowerDefense.Systems
         private readonly List<TowerData> _towers = new List<TowerData>(32);
         private readonly List<SceneView> _views = new List<SceneView>(32);
 
-        // Offset vertical desde donde sale el proyectil (boca del canon)
         private const float MUZZLE_HEIGHT = 1.8f;
 
-        // ITowerService
         public int TowerCount => _towers.Count;
 
         public TowerSystem(EventBus eventBus, EnemySystem enemySystem,
@@ -48,17 +34,19 @@ namespace TowerDefense.Systems
             _configBank = configBank;
             _gridSystem = gridSystem;
 
+            // Escucha el click del jugador en el terreno (viene de InputSystem)
+            _eventBus.Subscribe<PlacementClickedEvent>(OnPlacementClicked);
+
+            // Tambien escucha el evento de UI directo (por si acaso)
             _eventBus.Subscribe<TowerPlacementRequestEvent>(OnPlacementRequest);
         }
 
-        // IUpdatable — alta frecuencia
         public void Tick(float deltaTime)
         {
             for (int i = 0; i < _towers.Count; i++)
             {
                 var tower = _towers[i];
 
-                // Bajar cooldown
                 if (tower.FireCooldown > 0f)
                 {
                     tower.FireCooldown -= deltaTime;
@@ -66,53 +54,66 @@ namespace TowerDefense.Systems
                     continue;
                 }
 
-                // Buscar enemigo mas avanzado en rango
                 if (!_enemySystem.TryGetEnemyInRange(
                         tower.Position, tower.Range, out EnemyData target, out _))
                     continue;
 
-                // Rotar torreta hacia el objetivo en el plano XZ
                 _views[i].LookAtFlat(target.Position);
-
-                // Disparar
                 FireProjectile(tower, target);
 
-                // Resetear cooldown segun fire rate (disparos/seg)
                 tower.FireCooldown = 1f / tower.FireRate;
                 _towers[i] = tower;
             }
         }
 
         // ----------------------------------------------------------
-        // Colocacion de torreta — responde a TowerPlacementRequestEvent
+        // Click del jugador en el terreno â€” viene de InputSystem
+        // Convierte la posicion del mundo a celda y coloca la torreta
+        // ----------------------------------------------------------
+        private void OnPlacementClicked(PlacementClickedEvent evt)
+        {
+            Vector2Int cell = _gridSystem.WorldToCell(evt.HitPoint);
+
+            Debug.Log($"[TowerSystem] Click en {evt.HitPoint} â†’ celda {cell} | tipo={evt.TowerType}");
+
+            // Reutilizar la logica de colocacion
+            PlaceTower(cell, evt.TowerType);
+        }
+
+        // ----------------------------------------------------------
+        // Colocacion directa por celda â€” puede venir de UI o de click
         // ----------------------------------------------------------
         private void OnPlacementRequest(TowerPlacementRequestEvent evt)
+            => PlaceTower(evt.GridCell, evt.TowerType);
+
+        private void PlaceTower(Vector2Int cell, int towerType)
         {
-            if (!_gridSystem.IsCellAvailable(evt.GridCell))
+            if (!_gridSystem.IsCellAvailable(cell))
             {
                 _eventBus.Fire(new TowerPlacementFailedEvent
                 {
                     Reason = "Celda ocupada o en el camino"
                 });
+                Debug.Log($"[TowerSystem] Celda {cell} no disponible");
                 return;
             }
 
-            var config = _configBank.GetConfig(evt.TowerType);
+            var config = _configBank.GetConfig(towerType);
             if (config == null)
             {
                 _eventBus.Fire(new TowerPlacementFailedEvent
                 {
-                    Reason = $"Tipo de torreta {evt.TowerType} no encontrado"
+                    Reason = $"Tipo de torreta {towerType} no encontrado"
                 });
                 return;
             }
 
-            Vector3 worldPos = _gridSystem.CellToWorld(evt.GridCell);
+            Vector3 worldPos = _gridSystem.CellToWorld(cell);
 
             var data = new TowerData
             {
                 Id = GenerateId(),
-                Type = evt.TowerType,
+                Type = towerType,
                 Position = worldPos,
                 Range = config.Range,
                 FireRate = config.FireRate,
@@ -121,42 +122,43 @@ namespace TowerDefense.Systems
                 ProjectileSpeed = config.ProjectileSpeed
             };
 
-            // Obtener view del pool especifico del tipo de torreta
-            var view = _configBank.GetPool(evt.TowerType).Get();
+            var pool = _configBank.GetPool(towerType);
+            if (pool == null)
+            {
+                Debug.LogError($"[TowerSystem] Pool null para tipo {towerType}");
+                return;
+            }
+
+            var view = pool.Get();
             view.Bind(data.Id, worldPos);
 
-            _gridSystem.OccupyCell(evt.GridCell, data.Id);
+            _gridSystem.OccupyCell(cell, data.Id);
             _towers.Add(data);
             _views.Add(view);
+
+            Debug.Log($"[TowerSystem] Torreta colocada en {worldPos} (celda {cell})");
 
             _eventBus.Fire(new TowerPlacedEvent
             {
                 TowerId = data.Id,
-                TowerType = evt.TowerType,
+                TowerType = towerType,
                 Position = worldPos,
                 Cost = config.Cost
             });
         }
 
-        // ----------------------------------------------------------
-        // Disparo de proyectil
-        // ----------------------------------------------------------
         private void FireProjectile(TowerData tower, EnemyData target)
         {
             var view = _projectilePool.Get();
             int projId = GenerateProjectileId();
-
-            // Posicion inicial: boca del canon (offset vertical sobre la torreta)
-            Vector3 muzzlePos = tower.Position + Vector3.up * MUZZLE_HEIGHT;
-            view.Bind(projId, muzzlePos);
-
-            // Orientar proyectil hacia el objetivo desde el principio
+            Vector3 spawnPos = tower.Position + Vector3.up * MUZZLE_HEIGHT;
+            view.Bind(projId, spawnPos);
             view.LookAtFlat(target.Position);
 
             _eventBus.Fire(new ProjectileSpawnedEvent
             {
                 ProjectileId = projId,
-                OriginPosition = muzzlePos,
+                OriginPosition = spawnPos,
                 TargetEnemyId = target.Id,
                 TargetPosition = target.Position,
                 Speed = tower.ProjectileSpeed,
@@ -164,9 +166,6 @@ namespace TowerDefense.Systems
             });
         }
 
-        // ----------------------------------------------------------
-        // Generadores de ID
-        // ----------------------------------------------------------
         private static int _towerIdCounter = 0;
         private static int _projIdCounter = 0;
         private static int GenerateId() => ++_towerIdCounter;
