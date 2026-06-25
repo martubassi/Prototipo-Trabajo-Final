@@ -74,8 +74,6 @@ namespace TowerDefense.Systems
         {
             Vector2Int cell = _gridSystem.WorldToCell(evt.HitPoint);
 
-            Debug.Log($"[TowerSystem] Click en {evt.HitPoint} → celda {cell} | tipo={evt.TowerType}");
-
             // Reutilizar la logica de colocacion
             PlaceTower(cell, evt.TowerType);
         }
@@ -135,8 +133,6 @@ namespace TowerDefense.Systems
             _gridSystem.OccupyCell(cell, data.Id);
             _towers.Add(data);
             _views.Add(view);
-
-            Debug.Log($"[TowerSystem] Torreta colocada en {worldPos} (celda {cell})");
 
             _eventBus.Fire(new TowerPlacedEvent
             {

@@ -33,6 +33,8 @@ namespace TowerDefense.Core
         // Animaciones — solo en enemigos
         public Animator Animator { get; }
 
+        private readonly Color _originalColor;
+
         public int EntityId { get; private set; } = -1;
 
         // ----------------------------------------------------------
@@ -46,6 +48,15 @@ namespace TowerDefense.Core
             SkinnedRenderer = instance.GetComponentInChildren<SkinnedMeshRenderer>();
             Collider = instance.GetComponent<Collider>();
             Animator = instance.GetComponentInChildren<Animator>();
+
+            if (MeshRenderer != null && MeshRenderer.material != null)
+                _originalColor = MeshRenderer.material.color;
+            else if (SkinnedRenderer != null && SkinnedRenderer.material != null)
+                _originalColor = SkinnedRenderer.material.color;
+            else
+                _originalColor = Color.white;
+
+
 
             GameObject.SetActive(false);
         }
@@ -62,6 +73,7 @@ namespace TowerDefense.Core
         {
             EntityId = entityId;
             Transform.position = position;
+            RestoreColor();
             GameObject.SetActive(true);
         }
 
@@ -123,15 +135,18 @@ namespace TowerDefense.Core
             if (SkinnedRenderer != null) SkinnedRenderer.material.color = color;
         }
 
+        private void RestoreColor() => SetColor(_originalColor);
+
+
         /// <summary>
         /// Devuelve el view al pool. Desactiva, limpia ID y resetea color.
         /// </summary>
         public void Release()
         {
-            SetColor(Color.white);
             SetAnimatorBool("IsDead", false);
             EntityId = -1;
             GameObject.SetActive(false);
+
         }
     }
 }

@@ -54,7 +54,7 @@ namespace TowerDefense.Pools
                 onGet: v => v.GameObject.SetActive(true),
                 onReturn: v => v.Release(),
                 onDispose: v => Object.Destroy(v.GameObject),
-                initialSize: 40,
+                initialSize: 10,
                 debugName: "EnemyPool"
             );
 
@@ -63,7 +63,7 @@ namespace TowerDefense.Pools
                 onGet: v => v.GameObject.SetActive(true),
                 onReturn: v => v.Release(),
                 onDispose: v => Object.Destroy(v.GameObject),
-                initialSize: 80,
+                initialSize: 30,
                 debugName: "ProjectilePool"
             );
 
@@ -72,7 +72,7 @@ namespace TowerDefense.Pools
                 onGet: v => v.GameObject.SetActive(true),
                 onReturn: v => v.Release(),
                 onDispose: v => Object.Destroy(v.GameObject),
-                initialSize: 30,
+                initialSize: 10,
                 debugName: "FXPool"
             );
 

@@ -110,7 +110,6 @@ namespace TowerDefense.Systems
                 WaveIndex = index,
                 EnemyCount = config.EnemyCount
             });
-            Debug.Log($"[WaveSystem] Iniciando Wave {index + 1} con {config.EnemyCount} enemigos");
         }
 
         private void SpawnNextEnemy()
