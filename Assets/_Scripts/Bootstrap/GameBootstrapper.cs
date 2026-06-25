@@ -26,6 +26,7 @@ namespace TowerDefense.Bootstrap
         private PauseUIView _pauseUI;
         private GameOverUIView _gameOverUI;
         private TowerSelectionUIView _towerSelectionUI;
+        private AudioManager _audioManager;
 
         public GameBootstrapper(
             UpdateManager updateManager,
@@ -61,6 +62,7 @@ namespace TowerDefense.Bootstrap
             var economySystem = new EconomySystem(eventBus, startingGold: 150);
             var inputSystem = new InputSystem(eventBus, gameCamera, terrainLayer);
             var pauseSystem = new PauseSystem(updateManager, eventBus);
+            _audioManager = new AudioManager(eventBus);
 
             // 4. UpdateManager
             updateManager.Register(inputSystem);
@@ -159,6 +161,7 @@ namespace TowerDefense.Bootstrap
             _pauseUI?.Dispose();
             _gameOverUI?.Dispose();
             _towerSelectionUI?.Dispose();
+            _audioManager?.Dispose();
             Pools.Dispose();
         }
     }
