@@ -4,9 +4,11 @@
 //  Solo campos serializados + Awake() + OnDestroy().
 // ============================================================
 
-using UnityEngine;
-using TowerDefense.Core;
+using System;
 using TowerDefense.Config;
+using TowerDefense.Core;
+using UnityEngine;
+using System.Collections;
 
 namespace TowerDefense.Bootstrap
 {
@@ -28,16 +30,21 @@ namespace TowerDefense.Bootstrap
 
         private void Awake()
         {
-            var waypointPositions = new Vector3[_waypoints.Length];
-            for (int i = 0; i < _waypoints.Length; i++)
-                waypointPositions[i] = _waypoints[i].position;
-
             _bootstrapper = new GameBootstrapper(
                 _updateManager, _waveConfigBank, _towerConfigBank,
-                waypointPositions, _enemyPrefab, _projectilePrefab,
+                GetWaypointPositions(), _enemyPrefab, _projectilePrefab,
                 _fxPrefab, _poolContainer, _gameCanvas,
                 _gameCamera, _terrainLayer
             );
+        }
+        public IEnumerator InitializeAsync(Action<float> onProgress) => _bootstrapper.InitializeAsync(onProgress);
+
+        public Vector3[] GetWaypointPositions() 
+        {
+            var waypointPositions = new Vector3[_waypoints.Length];
+            for (int i = 0; i < _waypoints.Length; i++)
+                waypointPositions[i] = _waypoints[i].position;
+            return waypointPositions;
         }
 
         private void OnDestroy() => _bootstrapper?.Dispose();
