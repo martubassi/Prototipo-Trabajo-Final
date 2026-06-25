@@ -53,14 +53,10 @@ namespace TowerDefense.Bootstrap
             var gridSystem = new GridSystem(cellSize: 2f);
             gridSystem.RegisterPath(waypointPositions);
 
-            var enemySystem = new EnemySystem(eventBus, Pools.Enemies,
-                                                   Pools.FX, waypointPositions);
-            var projectileSystem = new ProjectileSystem(eventBus, Pools.Projectiles,
-                                                        Pools.FX, enemySystem);
-            var towerSystem = new TowerSystem(eventBus, enemySystem, Pools.Projectiles,
-                                                   towerConfigBank, gridSystem);
-            var waveSystem = new WaveSystem(waveConfigBank, eventBus,
-                                                  Pools.Enemies, enemySystem);
+            var enemySystem = new EnemySystem(eventBus, Pools.Enemies, Pools.FX, waypointPositions);
+            var projectileSystem = new ProjectileSystem(eventBus, Pools.Projectiles,Pools.FX, enemySystem);
+            var towerSystem = new TowerSystem(eventBus, enemySystem, Pools.Projectiles,towerConfigBank, gridSystem);
+            var waveSystem = new WaveSystem(waveConfigBank, eventBus, Pools.Enemies, enemySystem);
             var baseSystem = new BaseSystem(eventBus, maxHealth: 20);
             var economySystem = new EconomySystem(eventBus, startingGold: 150);
             var inputSystem = new InputSystem(eventBus, gameCamera, terrainLayer);
