@@ -1,8 +1,3 @@
-// ============================================================
-//  WaveSystem.cs  —  Systems/
-//  Clase C# pura. Implementa IUpdatable e IWaveService.
-// ============================================================
-
 using UnityEngine;
 using TowerDefense.Core;
 using TowerDefense.Data;
@@ -32,7 +27,6 @@ namespace TowerDefense.Systems
 
         private const float BETWEEN_WAVE_DELAY = 3f;
 
-        // IWaveService
         public int CurrentWave => _currentWaveIndex + 1;
         public int TotalWaves => _configBank.Waves.Length;
         public int EnemiesAlive => _enemiesAlive;
@@ -45,7 +39,9 @@ namespace TowerDefense.Systems
             _enemyPool = enemyPool;
             _enemySystem = enemySystem;
 
-            _eventBus.Subscribe<EnemyDiedEvent>(OnEnemyDied);
+            // Escuchar AMBOS eventos — muerto por torreta o llegó a la base
+            _eventBus.Subscribe<EnemyDiedEvent>(OnEnemyRemoved);
+            _eventBus.Subscribe<EnemyReachedBaseEvent>(OnEnemyReachedBase);
         }
 
         public void StartGame()
@@ -55,7 +51,6 @@ namespace TowerDefense.Systems
             BeginWave(0);
         }
 
-        // IUpdatable — baja frecuencia
         public void Tick(float deltaTime)
         {
             if (!_gameStarted || _gameOver) return;
@@ -83,6 +78,7 @@ namespace TowerDefense.Systems
                     WaveIndex = _currentWaveIndex,
                     TotalWaves = TotalWaves
                 });
+                Debug.Log($"[WaveSystem] Wave {_currentWaveIndex + 1} completada. Siguiente en {BETWEEN_WAVE_DELAY}s");
             }
 
             _waveEndTimer -= deltaTime;
@@ -93,6 +89,7 @@ namespace TowerDefense.Systems
             {
                 _gameOver = true;
                 _eventBus.Fire(new GameVictoryEvent());
+                Debug.Log("[WaveSystem] ¡Victoria!");
                 return;
             }
 
@@ -113,6 +110,7 @@ namespace TowerDefense.Systems
                 WaveIndex = index,
                 EnemyCount = config.EnemyCount
             });
+            Debug.Log($"[WaveSystem] Iniciando Wave {index + 1} con {config.EnemyCount} enemigos");
         }
 
         private void SpawnNextEnemy()
@@ -137,7 +135,12 @@ namespace TowerDefense.Systems
             _enemiesLeftToSpawn--;
         }
 
-        private void OnEnemyDied(EnemyDiedEvent evt)
+        // Un enemigo fue eliminado por una torreta
+        private void OnEnemyRemoved(EnemyDiedEvent evt)
+            => _enemiesAlive = Mathf.Max(0, _enemiesAlive - 1);
+
+        // Un enemigo llegó a la base — también cuenta como "fuera de juego"
+        private void OnEnemyReachedBase(EnemyReachedBaseEvent evt)
             => _enemiesAlive = Mathf.Max(0, _enemiesAlive - 1);
 
         private WaveConfig CurrentConfig() => _configBank.Waves[_currentWaveIndex];
