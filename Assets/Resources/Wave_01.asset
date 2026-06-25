@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   EnemyCount: 10
   SpawnInterval: 2
-  BaseHealth: 100
+  BaseHealth: 150
   BaseSpeed: 3
   BaseDamage: 1
-  GoldReward: 50
+  GoldReward: 25
   HealthMultiplier: 1
   SpeedMultiplier: 1
   SpawnPoints:

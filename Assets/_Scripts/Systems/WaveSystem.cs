@@ -78,7 +78,6 @@ namespace TowerDefense.Systems
                     WaveIndex = _currentWaveIndex,
                     TotalWaves = TotalWaves
                 });
-                Debug.Log($"[WaveSystem] Wave {_currentWaveIndex + 1} completada. Siguiente en {BETWEEN_WAVE_DELAY}s");
             }
 
             _waveEndTimer -= deltaTime;
@@ -89,7 +88,6 @@ namespace TowerDefense.Systems
             {
                 _gameOver = true;
                 _eventBus.Fire(new GameVictoryEvent());
-                Debug.Log("[WaveSystem] ¡Victoria!");
                 return;
             }
 

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   TowerType: 0
   TowerName: Basic
-  Range: 8
-  FireRate: 1
-  Damage: 25
+  Range: 15
+  FireRate: 3
+  Damage: 100
   ProjectileSpeed: 12
   Cost: 50
   Prefab: {fileID: 1799753503184454225, guid: bed60e4677c28d6418a2b332c5b9f8c0, type: 3}

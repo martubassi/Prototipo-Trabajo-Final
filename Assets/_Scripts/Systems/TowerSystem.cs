@@ -92,7 +92,6 @@ namespace TowerDefense.Systems
                 {
                     Reason = "Celda ocupada o en el camino"
                 });
-                Debug.Log($"[TowerSystem] Celda {cell} no disponible");
                 return;
             }
 
@@ -123,7 +122,6 @@ namespace TowerDefense.Systems
             var pool = _configBank.GetPool(towerType);
             if (pool == null)
             {
-                Debug.LogError($"[TowerSystem] Pool null para tipo {towerType}");
                 return;
             }
 

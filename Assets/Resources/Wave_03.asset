@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 080fd8b1dbf34d149a7f4ea3b4075255, type: 3}
   m_Name: Wave_03
   m_EditorClassIdentifier: 
-  EnemyCount: 5
+  EnemyCount: 20
   SpawnInterval: 2
-  BaseHealth: 100
-  BaseSpeed: 3
-  BaseDamage: 1
-  GoldReward: 50
+  BaseHealth: 250
+  BaseSpeed: 7
+  BaseDamage: 5
+  GoldReward: 150
   HealthMultiplier: 1
   SpeedMultiplier: 1
   SpawnPoints:

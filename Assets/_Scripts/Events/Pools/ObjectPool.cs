@@ -105,9 +105,7 @@ namespace TowerDefense.Pools
             if (item == null) return;
 
             if (!_active.Remove(item))
-            {
-                Debug.LogWarning($"[{_debugName}] Se intento devolver un item que no " +
-                                 "pertenece a este pool o ya fue devuelto.");
+            {;
                 return;
             }
 

@@ -48,7 +48,7 @@ namespace TowerDefense.UI
         {
             _panel?.SetActive(true);
             _titleText?.SetText("VICTORIA");
-            _subtitleText?.SetText("Completaste todas las waves!");
+            _subtitleText?.SetText("Eliminaste a todos");
         }
 
         private void OnDefeat(PlayerDiedEvent evt)
