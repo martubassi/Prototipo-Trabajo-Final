@@ -1,17 +1,5 @@
 // ============================================================
 //  ServiceLocator.cs
-//  Clase C# pura (sin MonoBehaviour).
-//
-//  Reemplaza todos los Singletons del proyecto.
-//  GameBootstrapper crea UNA instancia y la pasa a quien la
-//  necesite (inyección de dependencias simple).
-//
-//  USO:
-//    // Registro (en GameBootstrapper):
-//    _locator.Register<IEnemyService>(enemySystem);
-//
-//    // Resolución (en cualquier sistema):
-//    var enemies = _locator.Get<IEnemyService>();
 // ============================================================
 
 using System;
@@ -22,17 +10,17 @@ namespace TowerDefense.Core
 {
     public sealed class ServiceLocator
     {
-        // Diccionario tipado: Type -> instancia
+        // Typed dictionary: Type -> instance
         private readonly Dictionary<Type, object> _services
             = new Dictionary<Type, object>(16);
 
         // ----------------------------------------------------------
-        // Registro
+        // Register
         // ----------------------------------------------------------
 
         /// <summary>
-        /// Registra una instancia bajo la interfaz T.
-        /// Si ya existe una entrada para T, la reemplaza con warning.
+        /// Registers an instance under the T interface.
+        /// If an entry for T already exists, it replaces it and issues a warning.
         /// </summary>
         public void Register<T>(T service) where T : class
         {
@@ -45,12 +33,12 @@ namespace TowerDefense.Core
         }
 
         // ----------------------------------------------------------
-        // Resolución
+        // Resolution
         // ----------------------------------------------------------
 
         /// <summary>
-        /// Obtiene el servicio registrado bajo la interfaz T.
-        /// Lanza excepción si no está registrado (falla rápido y claro).
+        /// Retrieves the service registered under interface T.
+        /// Throws an exception if not registered (fails fast and clearly).
         /// </summary>
         public T Get<T>() where T : class
         {
@@ -64,8 +52,7 @@ namespace TowerDefense.Core
         }
 
         /// <summary>
-        /// Versión segura: retorna null si no está registrado.
-        /// Útil para servicios opcionales.
+        /// Safe version: returns null if not registered.
         /// </summary>
         public T TryGet<T>() where T : class
         {
@@ -74,7 +61,7 @@ namespace TowerDefense.Core
         }
 
         // ----------------------------------------------------------
-        // Limpieza
+        // Cleaning
         // ----------------------------------------------------------
 
         public void Clear() => _services.Clear();

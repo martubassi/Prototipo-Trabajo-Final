@@ -39,7 +39,7 @@ namespace TowerDefense.Systems
             _enemyPool = enemyPool;
             _enemySystem = enemySystem;
 
-            // Escuchar AMBOS eventos — muerto por torreta o llegó a la base
+            
             _eventBus.Subscribe<EnemyDiedEvent>(OnEnemyRemoved);
             _eventBus.Subscribe<EnemyReachedBaseEvent>(OnEnemyReachedBase);
         }
@@ -132,11 +132,11 @@ namespace TowerDefense.Systems
             _enemiesLeftToSpawn--;
         }
 
-        // Un enemigo fue eliminado por una torreta
+        // An enemy was eliminated by a tower.
         private void OnEnemyRemoved(EnemyDiedEvent evt)
             => _enemiesAlive = Mathf.Max(0, _enemiesAlive - 1);
 
-        // Un enemigo llegó a la base — también cuenta como "fuera de juego"
+        // An enemy reached the base
         private void OnEnemyReachedBase(EnemyReachedBaseEvent evt)
             => _enemiesAlive = Mathf.Max(0, _enemiesAlive - 1);
 

@@ -1,8 +1,5 @@
 // ============================================================
 //  PoolFactory.cs  —  Pools/
-//  Clase estatica. Unico lugar donde se llama Object.Instantiate.
-//
-//  Crea instancias y las envuelve en SceneView (clase pura).
 // ============================================================
 
 using UnityEngine;
@@ -79,7 +76,6 @@ namespace TowerDefense.Pools
             return new PoolRegistry(enemies, projectiles, fx);
         }
 
-        // Crea un GameObject nuevo y lo envuelve en SceneView (clase pura).
         private static SceneView CreateView(GameObject prefab, Transform container)
         {
             var instance = Object.Instantiate(prefab, container);

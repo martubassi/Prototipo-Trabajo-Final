@@ -1,6 +1,6 @@
 // ============================================================
 //  TowerConfig.cs  —  Config/
-//  ScriptableObject con los stats de un tipo de torreta.
+//  ScriptableObject with the stats of a turret type.
 // ============================================================
 
 using UnityEngine;
@@ -16,7 +16,7 @@ namespace TowerDefense.Config
 
         [Header("Combate")]
         public float Range = 8f;
-        public float FireRate = 1f;    // disparos por segundo
+        public float FireRate = 1f;
         public int Damage = 25;
         public float ProjectileSpeed = 12f;
 

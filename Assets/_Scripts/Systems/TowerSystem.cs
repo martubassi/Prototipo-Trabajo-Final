@@ -34,10 +34,10 @@ namespace TowerDefense.Systems
             _configBank = configBank;
             _gridSystem = gridSystem;
 
-            // Escucha el click del jugador en el terreno (viene de InputSystem)
+            // Listen for the player's click on the terrain (coming from the InputSystem).
             _eventBus.Subscribe<PlacementClickedEvent>(OnPlacementClicked);
 
-            // Tambien escucha el evento de UI directo (por si acaso)
+            // It also listens for the direct UI event.
             _eventBus.Subscribe<TowerPlacementRequestEvent>(OnPlacementRequest);
         }
 
@@ -67,19 +67,18 @@ namespace TowerDefense.Systems
         }
 
         // ----------------------------------------------------------
-        // Click del jugador en el terreno — viene de InputSystem
-        // Convierte la posicion del mundo a celda y coloca la torreta
+        // Player click on the terrain — comes from InputSystem
+        // Convert the world position to a cell and place the turret.
         // ----------------------------------------------------------
         private void OnPlacementClicked(PlacementClickedEvent evt)
         {
             Vector2Int cell = _gridSystem.WorldToCell(evt.HitPoint);
 
-            // Reutilizar la logica de colocacion
             PlaceTower(cell, evt.TowerType);
         }
 
         // ----------------------------------------------------------
-        // Colocacion directa por celda — puede venir de UI o de click
+        // Direct placement by cell
         // ----------------------------------------------------------
         private void OnPlacementRequest(TowerPlacementRequestEvent evt)
             => PlaceTower(evt.GridCell, evt.TowerType);
@@ -90,7 +89,7 @@ namespace TowerDefense.Systems
             {
                 _eventBus.Fire(new TowerPlacementFailedEvent
                 {
-                    Reason = "Celda ocupada o en el camino"
+                    Reason = "Cell occupied or in the way"
                 });
                 return;
             }
@@ -100,7 +99,7 @@ namespace TowerDefense.Systems
             {
                 _eventBus.Fire(new TowerPlacementFailedEvent
                 {
-                    Reason = $"Tipo de torreta {towerType} no encontrado"
+                    Reason = $"Tower Type {towerType} not found"
                 });
                 return;
             }

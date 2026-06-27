@@ -1,6 +1,6 @@
 // ============================================================
 //  TowerConfigBank.cs  —  Config/
-//  Agrupa todos los tipos de torreta disponibles.
+//  Groups all available turret types.
 // ============================================================
 
 using UnityEngine;
@@ -13,15 +13,10 @@ namespace TowerDefense.Config
     [CreateAssetMenu(menuName = "TowerDefense/TowerConfigBank")]
     public sealed class TowerConfigBank : ScriptableObject, ITowerConfigService
     {
-        // ----------------------------------------------------------
-        // PROPIEDAD (no campo) para satisfacer ITowerConfigService
-        // ITowerConfigService pide: TowerConfig[] Towers { get; }
-        // Un campo public no implementa una interfaz en C#.
-        // ----------------------------------------------------------
         [SerializeField] private TowerConfig[] _towers;
         public TowerConfig[] Towers => _towers;
 
-        // Pools de torretas — uno por tipo, inicializados en GameBootstrapper
+        // Pools the towers
         private ObjectPool<SceneView>[] _towerPools;
 
         // ----------------------------------------------------------
@@ -42,7 +37,7 @@ namespace TowerDefense.Config
                 var prefab = _towers[i].Prefab;
                 var debugName = $"TowerPool_{_towers[i].TowerName}";
 
-                // Captura del indice para el closure del factory
+                // Capture of the index for the factory closure.
                 _towerPools[i] = new ObjectPool<SceneView>(
                     factory: () => new SceneView(Object.Instantiate(prefab, container)),
                     onGet: v => v.GameObject.SetActive(true),

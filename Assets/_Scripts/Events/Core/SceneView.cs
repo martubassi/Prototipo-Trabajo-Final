@@ -1,14 +1,5 @@
 ﻿// ============================================================
 //  SceneView.cs  —  Core/
-//  Clase C# pura. Sin MonoBehaviour.
-//
-//  Wrapper de un GameObject 3D instanciado por PoolFactory.
-//  Soporta dos tipos de renderer:
-//    - MeshRenderer  → torretas, proyectiles, FX (estaticos)
-//    - SkinnedMeshRenderer + Animator → enemigos animados
-//
-//  Toda rotacion ocurre en el plano XZ (Y up), correcto para
-//  una escena 3D isometrica.
 // ============================================================
 
 using UnityEngine;
@@ -18,19 +9,16 @@ namespace TowerDefense.Core
     public sealed class SceneView
     {
         // ----------------------------------------------------------
-        // Componentes cacheados — obtenidos una vez en el constructor
+        // Cached components — obtained once in the constructor
         // ----------------------------------------------------------
         public GameObject GameObject { get; }
         public Transform Transform { get; }
 
-        // Renderer — solo uno de los dos estara presente
         public MeshRenderer MeshRenderer { get; }
         public SkinnedMeshRenderer SkinnedRenderer { get; }
 
-        // Fisica 3D
         public Collider Collider { get; }
 
-        // Animaciones — solo en enemigos
         public Animator Animator { get; }
 
         private readonly Color _originalColor;
@@ -62,12 +50,12 @@ namespace TowerDefense.Core
         }
 
         // ----------------------------------------------------------
-        // API para sistemas
+        // API for systems
         // ----------------------------------------------------------
 
         /// <summary>
-        /// Activa y posiciona el view para una entidad.
-        /// Llamado por el sistema al sacar del pool.
+        /// Activates and positions the view for an entity.
+        /// Called by the system upon removal from the pool.
         /// </summary>
         public void Bind(int entityId, Vector3 position)
         {
@@ -78,56 +66,54 @@ namespace TowerDefense.Core
         }
 
         /// <summary>
-        /// Mueve el view a la posicion nueva.
-        /// Para enemigos: calcula la rotacion de movimiento en XZ.
+        /// Move the view to the new position.
+        /// For enemies: calculates the movement rotation on the XZ plane.
         /// </summary>
         public void UpdateTransform(Vector3 position, Vector3 moveDirection = default)
         {
             Transform.position = position;
 
-            // Rotar en direccion de movimiento solo si hay direccion valida
+            // Rotate in the direction of movement only if there is a valid direction.
             if (moveDirection != default && moveDirection.sqrMagnitude > 0.001f)
             {
-                // Forzar Y=0 para que solo rote en el plano horizontal
                 moveDirection.y = 0f;
                 Transform.rotation = Quaternion.LookRotation(moveDirection);
             }
         }
 
         /// <summary>
-        /// Rota el view para apuntar hacia un objetivo en XZ.
-        /// Usado por torretas: ignora diferencia de altura.
+        /// Rotate the view to point toward a target in the XZ plane.
+        /// Used by turrets: ignores height difference.
         /// </summary>
         public void LookAtFlat(Vector3 targetPosition)
         {
             Vector3 dir = targetPosition - Transform.position;
-            dir.y = 0f;                          // ignorar diferencia de altura
+            dir.y = 0f;
             if (dir.sqrMagnitude < 0.001f) return;
             Transform.rotation = Quaternion.LookRotation(dir);
         }
 
         /// <summary>
-        /// Dispara un trigger en el Animator del enemigo.
-        /// No hace nada si el view no tiene Animator (torretas, FX).
+        /// Fires a trigger in the enemy's Animator.
+        /// It does nothing if the view does not have an Animator.
         /// </summary>
         public void SetAnimatorTrigger(string triggerName)
             => Animator?.SetTrigger(triggerName);
 
         /// <summary>
-        /// Ajusta un float del Animator (ej: "Speed" para blend tree de movimiento).
+        /// Adjusts an Animator float.
         /// </summary>
         public void SetAnimatorFloat(string paramName, float value)
             => Animator?.SetFloat(paramName, value);
 
         /// <summary>
-        /// Ajusta un bool del Animator (ej: "IsDead").
+        /// Sets an Animator bool.
         /// </summary>
         public void SetAnimatorBool(string paramName, bool value)
             => Animator?.SetBool(paramName, value);
 
         /// <summary>
-        /// Cambia el color del material principal.
-        /// Funciona tanto con MeshRenderer como SkinnedMeshRenderer.
+        /// Change the color of the main material.
         /// </summary>
         public void SetColor(Color color)
         {
@@ -139,7 +125,7 @@ namespace TowerDefense.Core
 
 
         /// <summary>
-        /// Devuelve el view al pool. Desactiva, limpia ID y resetea color.
+        /// Returns the view to the pool. Deactivates it, clears the ID, and resets the color.
         /// </summary>
         public void Release()
         {

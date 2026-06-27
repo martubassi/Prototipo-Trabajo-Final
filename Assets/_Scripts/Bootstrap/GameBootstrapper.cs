@@ -1,8 +1,5 @@
 // ============================================================
 //  GameBootstrapper.cs  —  Bootstrap/
-//  Clase C# pura. Sin MonoBehaviour.
-//  Instancia las vistas UI como clases C# puras pasandoles
-//  referencias a componentes Unity buscadas en el Canvas.
 // ============================================================
 
 using UnityEngine;
@@ -21,7 +18,7 @@ namespace TowerDefense.Bootstrap
     {
         public PoolRegistry Pools { get; }
 
-        // Vistas UI — guardadas para Dispose
+        // UI views — saved to Dispose
         private HUDView _hud;
         private PauseUIView _pauseUI;
         private GameOverUIView _gameOverUI;
@@ -41,16 +38,16 @@ namespace TowerDefense.Bootstrap
             Camera gameCamera,
             LayerMask terrainLayer)
         {
-            // 1. Infraestructura
+            //Infrastructure
             var eventBus = new EventBus();
             var serviceLocator = new ServiceLocator();
 
-            // 2. Pools
+            //Pools
             Pools = PoolFactory.CreateAll(
                 enemyPrefab, projectilePrefab, fxPrefab, poolContainer);
             towerConfigBank.InitPools(poolContainer);
 
-            // 3. Sistemas
+            //Systems
             var gridSystem = new GridSystem(cellSize: 2f);
             gridSystem.RegisterPath(waypointPositions);
 
@@ -64,7 +61,7 @@ namespace TowerDefense.Bootstrap
             var pauseSystem = new PauseSystem(updateManager, eventBus);
             _audioManager = new AudioManager(eventBus);
 
-            // 4. UpdateManager
+            //UpdateManager
             updateManager.Register(inputSystem);
             updateManager.Register(enemySystem);
             updateManager.Register(projectileSystem);
@@ -72,7 +69,7 @@ namespace TowerDefense.Bootstrap
             updateManager.RegisterLowFrequency(waveSystem);
             updateManager.SetLowFrequencyInterval(0.1f);
 
-            // 5. ServiceLocator
+            //ServiceLocator
             serviceLocator.Register<IWaveService>(waveSystem);
             serviceLocator.Register<IEnemyService>(enemySystem);
             serviceLocator.Register<ITowerService>(towerSystem);
@@ -81,17 +78,14 @@ namespace TowerDefense.Bootstrap
             serviceLocator.Register<IGridService>(gridSystem);
             serviceLocator.Register<ITowerConfigService>(towerConfigBank);
 
-            // 6. UI — clases C# puras, reciben referencias del Canvas
+            //UI
             InitUI(gameCanvas, eventBus, serviceLocator);
 
-            // 7. Arrancar
+            //Start up
             waveSystem.StartGame();
         }
 
-        // ----------------------------------------------------------
-        // Busca componentes en el Canvas y los pasa por constructor
-        // a cada vista UI (clase C# pura, sin MB)
-        // ----------------------------------------------------------
+        // It looks for components in the Canvas and passes them through the constructor.
         private void InitUI(Canvas canvas, EventBus eventBus, ServiceLocator locator)
         {
             if (canvas == null) return;
@@ -111,7 +105,7 @@ namespace TowerDefense.Bootstrap
                 );
             }
 
-            // --- Pausa ---
+            // --- Pause ---
             var pauseRoot = canvas.transform.Find("PausePanel");
             if (pauseRoot != null)
             {
@@ -152,9 +146,7 @@ namespace TowerDefense.Bootstrap
             }
         }
 
-        // ----------------------------------------------------------
-        // Limpieza — llamado desde GameInstaller.OnDestroy()
-        // ----------------------------------------------------------
+        // Cleanup
         public void Dispose()
         {
             _hud?.Dispose();
