@@ -18,12 +18,10 @@ namespace TowerDefense.Bootstrap
     {
         public PoolRegistry Pools { get; }
 
-        // UI views — saved to Dispose
         private HUDView _hud;
         private PauseUIView _pauseUI;
         private GameOverUIView _gameOverUI;
         private TowerSelectionUIView _towerSelectionUI;
-        private AudioManager _audioManager;
 
         public GameBootstrapper(
             UpdateManager updateManager,
@@ -38,30 +36,33 @@ namespace TowerDefense.Bootstrap
             Camera gameCamera,
             LayerMask terrainLayer)
         {
-            //Infrastructure
+            // 1. Infraestructura
             var eventBus = new EventBus();
             var serviceLocator = new ServiceLocator();
 
-            //Pools
+            // 2. Pools
             Pools = PoolFactory.CreateAll(
                 enemyPrefab, projectilePrefab, fxPrefab, poolContainer);
             towerConfigBank.InitPools(poolContainer);
 
-            //Systems
+            // 3. Sistemas
             var gridSystem = new GridSystem(cellSize: 2f);
             gridSystem.RegisterPath(waypointPositions);
 
-            var enemySystem = new EnemySystem(eventBus, Pools.Enemies, Pools.FX, waypointPositions);
-            var projectileSystem = new ProjectileSystem(eventBus, Pools.Projectiles,Pools.FX, enemySystem);
-            var towerSystem = new TowerSystem(eventBus, enemySystem, Pools.Projectiles,towerConfigBank, gridSystem);
-            var waveSystem = new WaveSystem(waveConfigBank, eventBus, Pools.Enemies, enemySystem);
-            var baseSystem = new BaseSystem(eventBus, maxHealth: 20);
+            var enemySystem = new EnemySystem(eventBus, Pools.Enemies,
+                                                   Pools.FX, waypointPositions);
+            var projectileSystem = new ProjectileSystem(eventBus, Pools.Projectiles,
+                                                        Pools.FX, enemySystem);
+            var towerSystem = new TowerSystem(eventBus, enemySystem, Pools.Projectiles,
+                                                   towerConfigBank, gridSystem);
+            var waveSystem = new WaveSystem(waveConfigBank, eventBus,
+                                                  Pools.Enemies, enemySystem);
+            var baseSystem = new BaseSystem(eventBus, updateManager, maxHealth: 20);
             var economySystem = new EconomySystem(eventBus, startingGold: 150);
             var inputSystem = new InputSystem(eventBus, gameCamera, terrainLayer);
             var pauseSystem = new PauseSystem(updateManager, eventBus);
-            _audioManager = new AudioManager(eventBus);
 
-            //UpdateManager
+            // 5. UpdateManager
             updateManager.Register(inputSystem);
             updateManager.Register(enemySystem);
             updateManager.Register(projectileSystem);
@@ -69,7 +70,7 @@ namespace TowerDefense.Bootstrap
             updateManager.RegisterLowFrequency(waveSystem);
             updateManager.SetLowFrequencyInterval(0.1f);
 
-            //ServiceLocator
+            // 6. ServiceLocator
             serviceLocator.Register<IWaveService>(waveSystem);
             serviceLocator.Register<IEnemyService>(enemySystem);
             serviceLocator.Register<ITowerService>(towerSystem);
@@ -78,19 +79,18 @@ namespace TowerDefense.Bootstrap
             serviceLocator.Register<IGridService>(gridSystem);
             serviceLocator.Register<ITowerConfigService>(towerConfigBank);
 
-            //UI
-            InitUI(gameCanvas, eventBus, serviceLocator);
+            // 7. UI
+            InitUI(gameCanvas, eventBus, serviceLocator, updateManager);
 
-            //Start up
+            // 8. Arrancar
             waveSystem.StartGame();
         }
 
-        // It looks for components in the Canvas and passes them through the constructor.
-        private void InitUI(Canvas canvas, EventBus eventBus, ServiceLocator locator)
+        private void InitUI(Canvas canvas, EventBus eventBus,
+                            ServiceLocator locator, UpdateManager updateManager)
         {
             if (canvas == null) return;
 
-            // --- HUD ---
             var hudRoot = canvas.transform.Find("HUD");
             if (hudRoot != null)
             {
@@ -105,7 +105,6 @@ namespace TowerDefense.Bootstrap
                 );
             }
 
-            // --- Pause ---
             var pauseRoot = canvas.transform.Find("PausePanel");
             if (pauseRoot != null)
             {
@@ -117,7 +116,6 @@ namespace TowerDefense.Bootstrap
                 );
             }
 
-            // --- Game Over ---
             var gameOverRoot = canvas.transform.Find("GameOverPanel");
             if (gameOverRoot != null)
             {
@@ -131,7 +129,6 @@ namespace TowerDefense.Bootstrap
                 );
             }
 
-            // --- Tower Selection ---
             var towerSelRoot = canvas.transform.Find("TowerSelection");
             if (towerSelRoot != null)
             {
@@ -146,14 +143,12 @@ namespace TowerDefense.Bootstrap
             }
         }
 
-        // Cleanup
         public void Dispose()
         {
             _hud?.Dispose();
             _pauseUI?.Dispose();
             _gameOverUI?.Dispose();
             _towerSelectionUI?.Dispose();
-            _audioManager?.Dispose();
             Pools.Dispose();
         }
     }
