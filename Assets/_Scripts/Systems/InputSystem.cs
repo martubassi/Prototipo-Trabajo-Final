@@ -1,13 +1,5 @@
 // ============================================================
 //  InputSystem.cs  —  Systems/
-//  Clase C# pura. Implementa IUpdatable.
-//
-//  Lee input del jugador y dispara eventos al EventBus.
-//  Ningun otro sistema lee Input directamente — todo pasa por aca.
-//
-//  Eventos que DISPARA:
-//    PauseRequestedEvent   -> Escape presionado
-//    PlaceTowerRequestEvent -> Click en terreno con torreta seleccionada
 // ============================================================
 
 using UnityEngine;
@@ -31,31 +23,31 @@ namespace TowerDefense.Systems
             _camera = camera;
             _terrainLayer = terrainLayer;
 
-            // Escucha cuando la UI selecciona una torreta
+            // Listens for when the UI selects a tower.
             _eventBus.Subscribe<TowerTypeSelectedEvent>(OnTowerTypeSelected);
             _eventBus.Subscribe<TowerPlacedEvent>(OnTowerPlaced);
             _eventBus.Subscribe<TowerPlacementCancelledEvent>(OnPlacementCancelled);
         }
 
-        // IUpdatable — alta frecuencia
+        // IUpdatable — high frecuency
         public void Tick(float deltaTime)
         {
-            // --- Pausa ---
+            // --- Pause ---
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 _eventBus.Fire(new PauseRequestedEvent());
-                return; // no procesar mas input este frame
+                return; 
             }
 
             if (!_isPlacing) return;
-           
-            
 
-            // --- Preview y colocacion de torreta ---
+
+
+            // --- Tower preview and placement ---
             Ray ray = _camera.ScreenPointToRay(Input.mousePosition);
             if (Physics.Raycast(ray, out RaycastHit hit, 200f, _terrainLayer))
             {
-                // Notifica la posicion del mouse para que la UI mueva el preview
+                // Notifies the mouse position so the UI moves the preview.
                 _eventBus.Fire(new PlacementPreviewEvent { HitPoint = hit.point });
 
                 if (Input.GetMouseButtonDown(0))
@@ -67,9 +59,9 @@ namespace TowerDefense.Systems
                     });
                 }
             }
-            
 
-            // Click derecho cancela
+
+            // Right-click to cancel.
             if (Input.GetMouseButtonDown(1))
                 _eventBus.Fire(new TowerPlacementCancelledEvent());
         }

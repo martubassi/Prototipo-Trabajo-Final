@@ -1,14 +1,5 @@
 ﻿// ============================================================
 //  GridSystem.cs  —  Systems/
-//  Clase C# pura. Grilla 3D para colocacion de torretas.
-//
-//  En 3D isometrico el jugador hace click en el terreno y un
-//  Raycast devuelve el punto de impacto en el plano XZ.
-//  GridSystem convierte ese punto a celda y valida si esta libre.
-//
-//  El Raycast en si ocurre en TowerInputHandler (MonoBehaviour
-//  o clase que use Camera.main), que luego dispara
-//  TowerPlacementRequestEvent con la celda calculada.
 // ============================================================
 
 using System.Collections.Generic;
@@ -19,16 +10,15 @@ namespace TowerDefense.Systems
     public sealed class GridSystem : TowerDefense.Services.IGridService
     {
         // ----------------------------------------------------------
-        // Configuracion
+        // Configuration
         // ----------------------------------------------------------
         private readonly float _cellSize;
 
-        // Celdas bloqueadas por el camino de los enemigos
-        // (se inicializan desde GameBootstrapper con los waypoints)
+        // Cells blocked by the enemies' path
         private readonly HashSet<Vector2Int> _pathCells
             = new HashSet<Vector2Int>();
 
-        // Celdas ocupadas por torretas: celda → towerId
+        // Cells occupied by towers
         private readonly Dictionary<Vector2Int, int> _towerCells
             = new Dictionary<Vector2Int, int>(32);
 
@@ -41,13 +31,12 @@ namespace TowerDefense.Systems
         }
 
         // ----------------------------------------------------------
-        // Inicializacion del camino — llamar desde GameBootstrapper
-        // despues de conocer los waypoints
+        // Path initialization after identifying the waypoints
         // ----------------------------------------------------------
 
         /// <summary>
-        /// Marca como no construibles las celdas que forman el camino
-        /// entre waypoints consecutivos.
+        /// Mark the cells that form the path as non-buildable.
+        /// between consecutive waypoints.
         /// </summary>
         public void RegisterPath(Vector3[] waypoints)
         {
@@ -56,7 +45,7 @@ namespace TowerDefense.Systems
         }
 
         // ----------------------------------------------------------
-        // Conversion mundo <-> celda (plano XZ)
+        // World <-> cell conversion (XZ plane)
         // ----------------------------------------------------------
 
         public Vector2Int WorldToCell(Vector3 worldPos)
@@ -67,7 +56,7 @@ namespace TowerDefense.Systems
         }
 
         /// <summary>
-        /// Devuelve el centro de la celda en el mundo (Y = 0).
+        /// Returns the center of the cell in the world (Y = 0).
         /// </summary>
         public Vector3 CellToWorld(Vector2Int cell)
         {
@@ -77,7 +66,7 @@ namespace TowerDefense.Systems
         }
 
         // ----------------------------------------------------------
-        // Validacion
+        // Validation
         // ----------------------------------------------------------
 
         public bool IsCellAvailable(Vector2Int cell)
@@ -96,13 +85,12 @@ namespace TowerDefense.Systems
             => _pathCells.Contains(cell);
 
         // ----------------------------------------------------------
-        // Preview visual — devuelve el centro de la celda apuntada
-        // por el mouse (util para mostrar preview de torreta)
+        // Visual preview
         // ----------------------------------------------------------
 
         /// <summary>
-        /// Convierte un hit de Raycast a la posicion snapped a la grilla.
-        /// Retorna false si la celda no esta disponible.
+        /// Converts a Raycast hit to the position snapped to the grid.
+        /// Returns false if the cell is not available.
         /// </summary>
         public bool TryGetPlacementPosition(Vector3 hitPoint,
                                             out Vector3 snappedPos,
@@ -114,12 +102,11 @@ namespace TowerDefense.Systems
         }
 
         // ----------------------------------------------------------
-        // Interno — marcar celdas del camino
+        // Internal — mark path cells
         // ----------------------------------------------------------
 
         private void MarkLineCells(Vector3 from, Vector3 to)
         {
-            // Bresenham simplificado en XZ con paso fino
             float dist = Vector3.Distance(from, to);
             int steps = Mathf.CeilToInt(dist / (_cellSize * 0.5f));
 

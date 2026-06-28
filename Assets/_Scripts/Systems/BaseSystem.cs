@@ -1,7 +1,5 @@
 // ============================================================
 //  BaseSystem.cs  —  Systems/
-//  Clase C# pura. Sin IUpdatable — solo reactivo a eventos.
-//  Implementa IBaseService.
 // ============================================================
 
 using TowerDefense.Core;

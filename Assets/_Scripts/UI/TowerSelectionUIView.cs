@@ -49,7 +49,7 @@ namespace TowerDefense.UI
         }
 
         // ----------------------------------------------------------
-        // Construir botones desde TowerConfigBank
+        // Build buttons from TowerConfigBank
         // ----------------------------------------------------------
         private void BuildTowerButtons()
         {
@@ -74,17 +74,17 @@ namespace TowerDefense.UI
             var economy = _locator.TryGet<IEconomyService>();
             if (economy != null && !economy.CanAfford(config.Cost))
             {
-                ShowFeedback("Oro insuficiente", Color.red);
+                ShowFeedback("Insufficient gold", Color.red);
                 return;
             }
 
             _eventBus.Fire(new TowerTypeSelectedEvent { TowerType = config.TowerType });
-            ShowFeedback($"Colocando: {config.TowerName}  |  clic derecho para cancelar",
+            ShowFeedback($"Placing: {config.TowerName}  |  Right-click to cancel",
                          Color.white);
         }
 
         // ----------------------------------------------------------
-        // Preview desde InputSystem
+        // Preview from InputSystem
         // ----------------------------------------------------------
         private void OnPlacementPreview(PlacementPreviewEvent evt)
         {
@@ -108,12 +108,12 @@ namespace TowerDefense.UI
         }
 
         // ----------------------------------------------------------
-        // Handlers de resultado
+        // Handlers of result
         // ----------------------------------------------------------
         private void OnTowerPlaced(TowerPlacedEvent evt)
         {
             _previewIndicator?.SetActive(false);
-            ShowFeedback("Torreta colocada!", Color.green, autoHide: true);
+            ShowFeedback("Tower positioned!", Color.green, autoHide: true);
         }
 
         private void OnPlacementFailed(TowerPlacementFailedEvent evt)
@@ -145,13 +145,13 @@ namespace TowerDefense.UI
             _feedbackText.SetText(msg);
             _feedbackText.color = color;
 
-            // autoHide sin coroutine ni Invoke — usamos un timer en el EventBus
+            // autoHide without coroutines or Invoke — we use a timer on the EventBus
             if (autoHide)
                 _eventBus.Fire(new UIFeedbackAutoHideEvent { DelaySeconds = 2f });
         }
 
         // ----------------------------------------------------------
-        // Limpieza
+        // Cleaning
         // ----------------------------------------------------------
         public void Dispose()
         {

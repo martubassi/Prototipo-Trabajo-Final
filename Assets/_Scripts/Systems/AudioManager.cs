@@ -12,7 +12,6 @@ namespace TowerDefense.Systems
         private AudioSource _musicSource;
         private AudioSource[] _sfxSources;
 
-        // Clips de audio
         private AudioClip _musicGameplay;
         private AudioClip _musicVictory;
         private AudioClip _musicDefeat;
@@ -39,8 +38,6 @@ namespace TowerDefense.Systems
 
         private void LoadResources()
         {
-            // NOTA: Los archivos deben estar dentro de una carpeta llamada "Resources" 
-            // Ejemplo: Assets/Resources/Audio/mus_gameplay.wav
             _musicGameplay = Resources.Load<AudioClip>("Audio/mus_gameplay");
             _musicVictory = Resources.Load<AudioClip>("Audio/mus_victory");
             _musicDefeat = Resources.Load<AudioClip>("Audio/mus_defeat");
@@ -54,15 +51,14 @@ namespace TowerDefense.Systems
 
         private void CreateAudioSources()
         {
-            // Creamos un GameObject nativo desde C# (No es un MonoBehaviour personalizado)
             _audioContainer = new GameObject("[AudioSystem]");
-            Object.DontDestroyOnLoad(_audioContainer); // Opcional, por si cambias de escena
+            Object.DontDestroyOnLoad(_audioContainer);
 
-            // Configuramos el origen de la música
+            // We configure the music source.
             _musicSource = _audioContainer.AddComponent<AudioSource>();
             _musicSource.playOnAwake = false;
 
-            // Configuramos el pool de SFX (4 fuentes simultáneas)
+            // We configured the SFX pool (4 simultaneous sources).
             _sfxSources = new AudioSource[4];
             for (int i = 0; i < _sfxSources.Length; i++)
             {
@@ -140,7 +136,7 @@ namespace TowerDefense.Systems
             _eventBus.Unsubscribe<PlayerDiedEvent>(OnDefeat);
             _eventBus.Unsubscribe<PauseStateChangedEvent>(OnPauseChanged);
 
-            // Destruimos el GameObject de la escena para evitar fugas de memoria (Memory Leaks)
+            
             if (_audioContainer != null)
             {
                 Object.Destroy(_audioContainer);

@@ -1,6 +1,5 @@
 // ============================================================
 //  ProjectileSystem.cs  —  Systems/
-//  Clase C# pura. Implementa IUpdatable.
 // ============================================================
 
 using System.Collections.Generic;
@@ -44,25 +43,25 @@ namespace TowerDefense.Systems
             _eventBus.Subscribe<ProjectileSpawnedEvent>(OnProjectileSpawned);
         }
 
-        // IUpdatable — alta frecuencia
+        // IUpdatable — high frequency
         public void Tick(float deltaTime)
         {
-            // --- Mover proyectiles ---
+            // --- Move projectiles ---
             for (int i = _projectiles.Count - 1; i >= 0; i--)
             {
                 var proj = _projectiles[i];
                 proj.Lifetime += deltaTime;
 
-                // Homing: actualizar posicion del objetivo
+                // Update target position
                 if (_enemySystem.TryGetPositionById(proj.TargetEnemyId, out Vector3 enemyPos))
                     proj.TargetPosition = enemyPos;
 
-                // Direccion como Vector3 — usada para mover Y para rotar la view
+                // Direction as Vector3
                 Vector3 dir = (proj.TargetPosition - proj.Position).normalized;
                 proj.Position += dir * proj.Speed * deltaTime;
                 _projectiles[i] = proj;
 
-                // UpdateTransform recibe (position, moveDirection) — dir es el Vector3 correcto
+                // UpdateTransform receives (position, moveDirection) — dir is the correct Vector3.
                 _views[i].UpdateTransform(proj.Position, dir);
 
                 bool hit = Vector3.Distance(proj.Position, proj.TargetPosition) < HIT_DISTANCE;
@@ -75,7 +74,7 @@ namespace TowerDefense.Systems
                 }
             }
 
-            // --- Tick de FX ---
+            // --- Tick the FX ---
             for (int i = _activeFX.Count - 1; i >= 0; i--)
             {
                 var fx = _activeFX[i];
