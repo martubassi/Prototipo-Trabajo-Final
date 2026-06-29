@@ -44,7 +44,7 @@ namespace TowerDefense.Core
 
         /// <summary>
         /// Register a system to receive Tick() every
-        /// lowFrequencyInterval seconds (lower CPU load).
+        /// lowFrequencyInterval seconds.
         /// </summary>
         public void RegisterLowFrequency(IUpdatable system)
         {

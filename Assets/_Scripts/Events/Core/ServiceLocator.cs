@@ -37,21 +37,6 @@ namespace TowerDefense.Core
         // ----------------------------------------------------------
 
         /// <summary>
-        /// Retrieves the service registered under interface T.
-        /// Throws an exception if not registered (fails fast and clearly).
-        /// </summary>
-        public T Get<T>() where T : class
-        {
-            var type = typeof(T);
-            if (_services.TryGetValue(type, out var service))
-                return (T)service;
-
-            throw new InvalidOperationException(
-                $"[ServiceLocator] Servicio no registrado: {type.Name}. " +
-                "¿Olvidaste registrarlo en GameBootstrapper?");
-        }
-
-        /// <summary>
         /// Safe version: returns null if not registered.
         /// </summary>
         public T TryGet<T>() where T : class
