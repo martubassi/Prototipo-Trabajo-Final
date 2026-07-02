@@ -53,7 +53,7 @@ namespace TowerDefense.Bootstrap
         private PauseUIView _pauseUI;
         private GameOverUIView _gameOverUI;
         private TowerSelectionUIView _towerSelectionUI;
-        //private AudioManager _audioManager;
+        private AudioManager _audioManager;
 
         public GameBootstrapper(
             UpdateManager updateManager,
@@ -117,11 +117,11 @@ namespace TowerDefense.Bootstrap
             _projectileSystem = new ProjectileSystem(_eventBus, Pools.Projectiles, Pools.FX, _enemySystem);
             _towerSystem = new TowerSystem(_eventBus, _enemySystem, Pools.Projectiles, _towerConfigBank, _gridSystem);
             _waveSystem = new WaveSystem(_waveConfigBank, _eventBus, Pools.Enemies, _enemySystem);
-            _baseSystem = new BaseSystem(_eventBus, maxHealth: 20);
+            _baseSystem = new BaseSystem(_eventBus, _updateManager, maxHealth: 20);
             _economySystem = new EconomySystem(_eventBus, startingGold: 150);
             _inputSystem = new InputSystem(_eventBus, _gameCamera, _terrainLayer);
             _pauseSystem = new PauseSystem(_updateManager, _eventBus);
-            //_audioManager = new AudioManager(eventBus);
+            _audioManager = new AudioManager(_eventBus);
 
             onProgress?.Invoke(0.60f);
             Debug.Log("Progress 60%");
@@ -253,7 +253,8 @@ namespace TowerDefense.Bootstrap
             _pauseUI?.Dispose();
             _gameOverUI?.Dispose();
             _towerSelectionUI?.Dispose();
-            Pools?.Dispose();
+            _audioManager?.Dispose();
+            Pools.Dispose();
         }
     }
 }
