@@ -1,8 +1,8 @@
 // ============================================================
-//  GameBootstrapper.cs  —  Bootstrap/
+//  GameBootstrapper.cs  ï¿½  Bootstrap/
 //  Clase C# pura. Sin MonoBehaviour.
 //
-//  La inicialización pesada ahora corre como corutina, dividida
+//  La inicializaciï¿½n pesada ahora corre como corutina, dividida
 //  en fases, reportando progreso de 0f a 1f via callback.
 // ============================================================
 
@@ -101,12 +101,10 @@ namespace TowerDefense.Bootstrap
             Pools = PoolFactory.CreateAll(
                 _enemyPrefab, _projectilePrefab, _fxPrefab, _poolContainer);
             onProgress?.Invoke(0.35f);
-            Debug.Log("Progress 35%");
             yield return null;
 
             _towerConfigBank.InitPools(_poolContainer);
             onProgress?.Invoke(0.45f);
-            Debug.Log("Progress 45%");
             yield return null;
 
             // --- Fase 3 ---
@@ -124,7 +122,6 @@ namespace TowerDefense.Bootstrap
             _audioManager = new AudioManager(_eventBus);
 
             onProgress?.Invoke(0.60f);
-            Debug.Log("Progress 60%");
             yield return null;
 
             // --- Fase 4 ---
@@ -136,7 +133,6 @@ namespace TowerDefense.Bootstrap
             _updateManager.SetLowFrequencyInterval(0.1f);
 
             onProgress?.Invoke(0.65f);
-            Debug.Log("Progress 65%");
             yield return null;
 
             // --- Fase 5 ---
