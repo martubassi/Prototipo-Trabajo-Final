@@ -15,9 +15,7 @@ namespace TowerDefense.Bootstrap
         [SerializeField] private string _gameSceneName = "GameScene";
 
         private MainMenuView _view;
-
         private void Awake() => _view = new MainMenuView(_startButton, _quitButton, _gameSceneName);
-
         private void OnDestroy() => _view?.Dispose();
     }
 }

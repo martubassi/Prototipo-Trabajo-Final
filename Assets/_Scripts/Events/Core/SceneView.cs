@@ -99,11 +99,6 @@ namespace TowerDefense.Core
         public void SetAnimatorFloat(string paramName, float value)
             => Animator?.SetFloat(paramName, value);
 
-        /// <summary>
-        /// Sets an Animator bool.
-        /// </summary>
-        public void SetAnimatorBool(string paramName, bool value)
-            => Animator?.SetBool(paramName, value);
 
         /// <summary>
         /// Change the color of the main material.
@@ -122,10 +117,8 @@ namespace TowerDefense.Core
         /// </summary>
         public void Release()
         {
-            SetAnimatorBool("IsDead", false);
             EntityId = -1;
             GameObject.SetActive(false);
-
         }
     }
 }
