@@ -34,14 +34,12 @@ namespace TowerDefense.Bootstrap
                 yield return SceneManager.UnloadSceneAsync(_previousSceneName);
             }
 
-            // --- Paso 2: Fase 1 de Carga de la nueva escena (0% -> 50%) ---
-            // La cargamos de forma ADITIVA para que esta pantalla de carga no se destruya
+            // --- Paso 2 ---
             var asyncLoad = SceneManager.LoadSceneAsync(_gameSceneName, LoadSceneMode.Additive);
             asyncLoad.allowSceneActivation = false;
 
             while (asyncLoad.progress < 0.9f)
             {
-                // Mapeamos el progreso (0 a 0.9) al rango de nuestra barra (0 a 0.5)
                 float normalizedProgress = asyncLoad.progress / 0.9f;
                 SetProgress(normalizedProgress * 0.5f);
                 yield return null;
@@ -50,16 +48,15 @@ namespace TowerDefense.Bootstrap
             SetProgress(0.5f);
             Debug.Log("Fase 1 terminada (Assets en memoria). Activando escena...");
 
-            // --- Paso 3: Activar la escena del juego ---
+            // --- Paso 3 ---
             asyncLoad.allowSceneActivation = true;
 
-            // Esperamos a que Unity termine de activar la escena por completo
             while (!asyncLoad.isDone)
             {
                 yield return null;
             }
 
-            // Establecemos la escena del juego como la activa para que las luces/skybox cambien a esa
+            // escena del juego activa 
             Scene gameScene = SceneManager.GetSceneByName(_gameSceneName);
             if (gameScene.IsValid())
             {
@@ -68,20 +65,19 @@ namespace TowerDefense.Bootstrap
 
             Debug.Log("Escena nueva activa. Inicializando GameInstaller...");
 
-            // --- Paso 4: Fase 2 - GameInstaller (50% -> 100%) ---
+            // --- Paso 4 ---
             var installer = FindFirstObjectByType<GameInstaller>();
             if (installer != null)
             {
-                // El instalador maneja el progreso del 0 al 1, lo mapeamos para que vaya del 0.5 al 1.0
                 yield return StartCoroutine(installer.InitializeAsync(progress => SetProgress(0.5f + progress * 0.5f)));
             }
             else
             {
                 Debug.LogWarning("No se encontró GameInstaller en la nueva escena.");
-                SetProgress(0.9f); // Si no hay instalador, saltamos al 90%
+                SetProgress(0.9f);
             }
 
-            // --- Paso 5: Tiempo mínimo de espera ---
+            // --- Paso 5 ---
             float elapsed = Time.time - startTime;
             if (elapsed < minDisplayTime)
             {
@@ -89,11 +85,10 @@ namespace TowerDefense.Bootstrap
             }
 
             SetProgress(1f);
-            yield return new WaitForSeconds(0.2f); // Pequeño delay para que el jugador vea el 100%
+            yield return new WaitForSeconds(0.2f);
 
-            // --- Paso 6: Auto-destrucción de la pantalla de carga ---
+            // --- Paso 6 ---
             Debug.Log("Carga completa. Descargando pantalla de carga...");
-            // Esto descarga la escena actual en la que estamos parados, dejando solo el juego limpio
             SceneManager.UnloadSceneAsync(gameObject.scene);
         }
 

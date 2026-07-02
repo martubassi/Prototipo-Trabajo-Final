@@ -6,17 +6,17 @@
 //  en fases, reportando progreso de 0f a 1f via callback.
 // ============================================================
 
-using System;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using TowerDefense.Core;
 using TowerDefense.Config;
+using TowerDefense.Core;
 using TowerDefense.Systems;
 using TowerDefense.Pools;
 using TowerDefense.Services;
 using TowerDefense.UI;
+using System;
+using System.Collections;
 
 namespace TowerDefense.Bootstrap
 {
@@ -24,7 +24,6 @@ namespace TowerDefense.Bootstrap
     {
         public PoolRegistry Pools { get; private set; }
 
-        // Dependencias guardadas en el constructor — nada pesado todavia
         private readonly UpdateManager _updateManager;
         private readonly WaveConfigBank _waveConfigBank;
         private readonly TowerConfigBank _towerConfigBank;
@@ -37,11 +36,9 @@ namespace TowerDefense.Bootstrap
         private readonly Camera _gameCamera;
         private readonly LayerMask _terrainLayer;
 
-        // Infraestructura — se crea en la primera fase
         private EventBus _eventBus;
         private ServiceLocator _serviceLocator;
 
-        // Sistemas — guardados para registrarlos y para Dispose si hiciera falta
         private GridSystem _gridSystem;
         private EnemySystem _enemySystem;
         private ProjectileSystem _projectileSystem;
@@ -52,17 +49,12 @@ namespace TowerDefense.Bootstrap
         private InputSystem _inputSystem;
         private PauseSystem _pauseSystem;
 
-        // Vistas UI — guardadas para Dispose
         private HUDView _hud;
         private PauseUIView _pauseUI;
         private GameOverUIView _gameOverUI;
         private TowerSelectionUIView _towerSelectionUI;
+        //private AudioManager _audioManager;
 
-        // ----------------------------------------------------------
-        // Constructor — SOLO guarda referencias. Nada de Instantiate,
-        // nada de new de sistemas. Esto es lo que lo hace seguro de
-        // llamar desde Awake() sin trabar el frame.
-        // ----------------------------------------------------------
         public GameBootstrapper(
             UpdateManager updateManager,
             WaveConfigBank waveConfigBank,
@@ -89,15 +81,8 @@ namespace TowerDefense.Bootstrap
             _terrainLayer = terrainLayer;
         }
 
-        // ----------------------------------------------------------
-        // Inicialización real, como corutina por fases.
-        // onProgress reporta un valor 0f -> 1f.
-        // ----------------------------------------------------------
         public IEnumerator InitializeAsync(Action<float> onProgress)
         {
-            // --- Fase 0: validar dependencias críticas ANTES de tocar nada ---
-            // Esto evita el error "Object is null" en Instantiate: si algo
-            // crítico falta, fallamos rápido y con un mensaje claro.
             if (!ValidateDependencies())
             {
                 Debug.LogError("[GameBootstrapper] Faltan dependencias criticas. Abortando inicializacion.");
@@ -106,13 +91,13 @@ namespace TowerDefense.Bootstrap
             onProgress?.Invoke(0.05f);
             yield return null;
 
-            // --- Fase 1: Infraestructura ---
+            // --- Fase 1 ---
             _eventBus = new EventBus();
             _serviceLocator = new ServiceLocator();
             onProgress?.Invoke(0.10f);
             yield return null;
 
-            // --- Fase 2: Pools (lo más pesado, instancia GameObjects) ---
+            // --- Fase 2 ---
             Pools = PoolFactory.CreateAll(
                 _enemyPrefab, _projectilePrefab, _fxPrefab, _poolContainer);
             onProgress?.Invoke(0.35f);
@@ -124,7 +109,7 @@ namespace TowerDefense.Bootstrap
             Debug.Log("Progress 45%");
             yield return null;
 
-            // --- Fase 3: Sistemas ---
+            // --- Fase 3 ---
             _gridSystem = new GridSystem(cellSize: 2f);
             _gridSystem.RegisterPath(_waypointPositions);
 
@@ -136,12 +121,13 @@ namespace TowerDefense.Bootstrap
             _economySystem = new EconomySystem(_eventBus, startingGold: 150);
             _inputSystem = new InputSystem(_eventBus, _gameCamera, _terrainLayer);
             _pauseSystem = new PauseSystem(_updateManager, _eventBus);
+            //_audioManager = new AudioManager(eventBus);
 
             onProgress?.Invoke(0.60f);
             Debug.Log("Progress 60%");
             yield return null;
 
-            // --- Fase 4: UpdateManager ---
+            // --- Fase 4 ---
             _updateManager.Register(_inputSystem);
             _updateManager.Register(_enemySystem);
             _updateManager.Register(_projectileSystem);
@@ -153,7 +139,7 @@ namespace TowerDefense.Bootstrap
             Debug.Log("Progress 65%");
             yield return null;
 
-            // --- Fase 5: ServiceLocator ---
+            // --- Fase 5 ---
             _serviceLocator.Register<IWaveService>(_waveSystem);
             _serviceLocator.Register<IEnemyService>(_enemySystem);
             _serviceLocator.Register<ITowerService>(_towerSystem);
@@ -165,20 +151,16 @@ namespace TowerDefense.Bootstrap
             onProgress?.Invoke(0.70f);
             yield return null;
 
-            // --- Fase 6: UI ---
+            // --- Fase 6 ---
             yield return InitUIAsync(_gameCanvas, _eventBus, _serviceLocator, p =>
                 onProgress?.Invoke(0.70f + p * 0.25f) // 0.70 -> 0.95
             );
 
-            // --- Fase 7: Arrancar el juego ---
+            // --- Fase 7 ---
             _waveSystem.StartGame();
             onProgress?.Invoke(1f);
         }
 
-        // ----------------------------------------------------------
-        // Validación temprana — esto te hubiera atajado el bug del
-        // prefab null mucho antes, con un mensaje claro en consola.
-        // ----------------------------------------------------------
         private bool ValidateDependencies()
         {
             bool ok = true;
@@ -194,11 +176,6 @@ namespace TowerDefense.Bootstrap
             return ok;
         }
 
-        // ----------------------------------------------------------
-        // Busca componentes en el Canvas e instancia cada vista UI.
-        // Ahora es corutina para poder ceder el frame entre paneles
-        // y reportar progreso parcial.
-        // ----------------------------------------------------------
         private IEnumerator InitUIAsync(Canvas canvas, EventBus eventBus, ServiceLocator locator, Action<float> onProgress)
         {
             if (canvas == null)
@@ -258,30 +235,18 @@ namespace TowerDefense.Bootstrap
             var towerSelRoot = canvas.transform.Find("TowerSelection");
             if (towerSelRoot != null)
             {
-                var towerButtonPrefab = Resources.Load<GameObject>("_UI/ButtonPrefab");
-                if (towerButtonPrefab == null)
-                {
-                    Debug.LogError("[GameBootstrapper] No se encontro 'Resources/_UI/ButtonPrefab'. " +
-                                    "Verifica que el prefab exista en esa ruta exacta dentro de una carpeta Resources.");
-                }
-                else
-                {
-                    _towerSelectionUI = new TowerSelectionUIView(
-                        buttonContainer: towerSelRoot.Find("ButtonContainer"),
-                        towerButtonPrefab: towerButtonPrefab,
-                        feedbackText: towerSelRoot.Find("FeedbackText")?.GetComponent<TextMeshProUGUI>(),
-                        previewIndicator: GameObject.Find("PlacementPreview"),
-                        eventBus: eventBus,
-                        locator: locator
-                    );
-                }
+                _towerSelectionUI = new TowerSelectionUIView(
+                    buttonContainer: towerSelRoot.Find("ButtonContainer"),
+                    towerButtonPrefab: Resources.Load<GameObject>("_UI/ButtonPrefab"),
+                    feedbackText: towerSelRoot.Find("FeedbackText")?.GetComponent<TextMeshProUGUI>(),
+                    previewIndicator: GameObject.Find("PlacementPreview"),
+                    eventBus: eventBus,
+                    locator: locator
+                );
             }
             onProgress?.Invoke(1f);
         }
 
-        // ----------------------------------------------------------
-        // Limpieza — llamado desde GameInstaller.OnDestroy()
-        // ----------------------------------------------------------
         public void Dispose()
         {
             _hud?.Dispose();
