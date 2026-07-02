@@ -20,6 +20,8 @@ namespace TowerDefense.UI
         private readonly GameObject _previewIndicator;
         private readonly EventBus _eventBus;
         private readonly ServiceLocator _locator;
+        private readonly Color greenColor = new Color(0f, 1f, 0f, 0.4f);
+        private readonly Color redColor = new Color(1f, 0f, 0f, 0.4f);
 
         public TowerSelectionUIView(
             Transform buttonContainer,
@@ -101,9 +103,7 @@ namespace TowerDefense.UI
 
                 var rend = _previewIndicator.GetComponent<Renderer>();
                 if (rend != null)
-                    rend.material.color = available
-                        ? new Color(0f, 1f, 0f, 0.4f)
-                        : new Color(1f, 0f, 0f, 0.4f);
+                    rend.sharedMaterial.color = available ? greenColor : redColor;
             }
         }
 

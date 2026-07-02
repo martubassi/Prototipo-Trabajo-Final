@@ -91,7 +91,19 @@ namespace TowerDefense.Systems
 
         private void OnProjectileSpawned(ProjectileSpawnedEvent evt)
         {
-            var view = _projectilePool.FindActive(v => v.EntityId == evt.ProjectileId);
+            SceneView view = null;
+            int activeCount = _projectilePool.ActiveCount;
+
+            for (int i = 0; i < activeCount; i++)
+            {
+                var currentView = _projectilePool.GetActiveItem(i);
+                if (currentView != null && currentView.EntityId == evt.ProjectileId)
+                {
+                    view = currentView;
+                    break;
+                }
+            }
+
             if (view == null)
             {
                 Debug.LogWarning($"[ProjectileSystem] View no encontrada para ID {evt.ProjectileId}");

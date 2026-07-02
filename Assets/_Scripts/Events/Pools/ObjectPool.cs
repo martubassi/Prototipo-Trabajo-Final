@@ -152,5 +152,11 @@ namespace TowerDefense.Pools
                                  "Consider increasing initialSize.");
             return item;
         }
+        public T GetActiveItem(int index)
+        {
+            if (index >= 0 && index < _active.Count)
+                return _active[index];
+            return null;
+        }
     }
 }
