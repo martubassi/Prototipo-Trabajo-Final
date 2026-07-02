@@ -84,7 +84,11 @@ namespace TowerDefense.Core
 
             // --- High frequency: all systems active ---
             _tickBuffer.Clear();
-            _tickBuffer.AddRange(_highFrequency);
+            int highCount = _highFrequency.Count;
+            for (int i = 0; i < highCount; i++)
+            {
+                _tickBuffer.Add(_highFrequency[i]);
+            }
 
             for (int i = 0; i < _tickBuffer.Count; i++)
                 _tickBuffer[i].Tick(dt);
@@ -96,7 +100,11 @@ namespace TowerDefense.Core
                 _lowFrequencyTimer = 0f;
 
                 _tickBuffer.Clear();
-                _tickBuffer.AddRange(_lowFrequency);
+                int lowCount = _lowFrequency.Count;
+                for (int i = 0; i < lowCount; i++)
+                {
+                    _tickBuffer.Add(_lowFrequency[i]);
+                }
 
                 for (int i = 0; i < _tickBuffer.Count; i++)
                     _tickBuffer[i].Tick(_lowFrequencyInterval);
