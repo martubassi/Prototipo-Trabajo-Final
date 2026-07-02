@@ -17,58 +17,23 @@ MonoBehaviour:
     m_SerializedData: []
   m_GUID: fd9046013131d164b8c9831bdfda3d56
   m_SerializeEntries:
-  - m_GUID: 0aba4a10df8ca7446ac50f5eb14de00c
-    m_Address: Assets/_3DAssets/HQ Rocks/Prefabs/Rock_5_v3.prefab
+  - m_GUID: 6e68289d20ccf1141b0e02520a63ce0d
+    m_Address: Assets/_3DAssets/Rock_pack/prefab/Rock_04.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 2d8a662c7d04e15478181f97844f155a
-    m_Address: Assets/_3DAssets/HQ Rocks/Prefabs/Rock_4_v1.prefab
+  - m_GUID: c38df915aac7dac47933e866df1be51f
+    m_Address: Assets/_3DAssets/Rock_pack/prefab/Rock_03.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 0fb3743afdaf9824bb98ac048d1f51be
-    m_Address: Assets/_3DAssets/HQ Rocks/Prefabs/Rock_3_v3.prefab
+  - m_GUID: 2eccc5652aeada14580b45d4922ab7f7
+    m_Address: Assets/_3DAssets/Rock_pack/prefab/Rock_02.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 975279b149c625d4bad9e7222b812858
-    m_Address: Assets/_3DAssets/HQ Rocks/Prefabs/Rock_3_v2.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: f16233010ebf24c4d84125d39b62e7cf
-    m_Address: Assets/_3DAssets/HQ Rocks/Prefabs/Rock_3_v1.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: df07fe54e4cd51547a63cde71ab5910d
-    m_Address: Assets/_3DAssets/HQ Rocks/Prefabs/Rock_2_v3.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 1fb0cad617aafa04787c1c313814f5ea
-    m_Address: Assets/_3DAssets/HQ Rocks/Prefabs/Rock_2_v1.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 607de841ee73a2f438b88121ff782aab
-    m_Address: Assets/_3DAssets/HQ Rocks/Prefabs/Rock_1_v1.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: c4e08389932df3947bcca85153074d8f
-    m_Address: Assets/_3DAssets/HQ Rocks/Prefabs/Rock_6_v1.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 31c08822f331f2042ae63b475e2c807a
-    m_Address: Assets/_3DAssets/HQ Rocks/Prefabs/Rock_7_v3.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: a9c5cce8e6511a140ab24e9cdf6b0cee
-    m_Address: Assets/_3DAssets/HQ Rocks/Prefabs/Rock_8_v3.prefab
+  - m_GUID: 66a1bb312414cdd4fb59d56f7f5e8225
+    m_Address: Assets/_3DAssets/Rock_pack/prefab/Rock_01.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
