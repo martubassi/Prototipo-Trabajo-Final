@@ -27,7 +27,6 @@ namespace TowerDefense.Systems
         private const float WAYPOINT_REACH_DIST = 0.5f;
         private const float DAMAGE_FLASH_DURATION = 0.15f;
         private const string ANIM_SPEED = "Speed";
-        private const string ANIM_DIE = "Die";
 
         public int ActiveCount => _enemies.Count;
 
@@ -165,7 +164,6 @@ namespace TowerDefense.Systems
 
             if (!reachedBase)
             {
-                view.SetAnimatorTrigger(ANIM_DIE);
 
                 var fx = _fxPool.Get();
                 fx.Bind(-1, data.Position);

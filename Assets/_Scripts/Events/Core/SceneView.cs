@@ -94,13 +94,6 @@ namespace TowerDefense.Core
         }
 
         /// <summary>
-        /// Fires a trigger in the enemy's Animator.
-        /// It does nothing if the view does not have an Animator.
-        /// </summary>
-        public void SetAnimatorTrigger(string triggerName)
-            => Animator?.SetTrigger(triggerName);
-
-        /// <summary>
         /// Adjusts an Animator float.
         /// </summary>
         public void SetAnimatorFloat(string paramName, float value)
@@ -117,8 +110,8 @@ namespace TowerDefense.Core
         /// </summary>
         public void SetColor(Color color)
         {
-            if (MeshRenderer != null) MeshRenderer.material.color = color;
-            if (SkinnedRenderer != null) SkinnedRenderer.material.color = color;
+            if (MeshRenderer != null) MeshRenderer.sharedMaterial.color = color;
+            if (SkinnedRenderer != null) SkinnedRenderer.sharedMaterial.color = color;
         }
 
         private void RestoreColor() => SetColor(_originalColor);

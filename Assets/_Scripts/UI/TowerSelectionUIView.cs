@@ -2,13 +2,14 @@
 //  TowerSelectionUIView.cs  —  UI/
 // ============================================================
 
-using UnityEngine;
-using UnityEngine.UI;
+using System.Collections.Generic;
 using TMPro;
-using TowerDefense.Core;
 using TowerDefense.Config;
+using TowerDefense.Core;
 using TowerDefense.Events;
 using TowerDefense.Services;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace TowerDefense.UI
 {
@@ -20,6 +21,10 @@ namespace TowerDefense.UI
         private readonly GameObject _previewIndicator;
         private readonly EventBus _eventBus;
         private readonly ServiceLocator _locator;
+
+        private readonly List<Button> _cachedButtons = new List<Button>();
+        private Renderer _previewRenderer;  
+
         private readonly Color greenColor = new Color(0f, 1f, 0f, 0.4f);
         private readonly Color redColor = new Color(1f, 0f, 0f, 0.4f);
 
@@ -37,6 +42,8 @@ namespace TowerDefense.UI
             _previewIndicator = previewIndicator;
             _eventBus = eventBus;
             _locator = locator;
+
+            _previewRenderer = _previewIndicator.GetComponent<Renderer>();
 
             _eventBus.Subscribe<PlacementPreviewEvent>(OnPlacementPreview);
             _eventBus.Subscribe<TowerPlacedEvent>(OnTowerPlaced);
@@ -65,6 +72,8 @@ namespace TowerDefense.UI
                 var lbl = go.GetComponentInChildren<TextMeshProUGUI>();
 
                 if (lbl != null) lbl.SetText($"{config.TowerName}\n${config.Cost}");
+
+                _cachedButtons.Add(btn);
 
                 var captured = config;
                 btn?.onClick.AddListener(() => OnTowerButtonClicked(captured));
@@ -130,9 +139,10 @@ namespace TowerDefense.UI
             var configBank = _locator.TryGet<ITowerConfigService>();
             if (configBank == null || _buttonContainer == null) return;
 
-            var buttons = _buttonContainer.GetComponentsInChildren<Button>();
-            for (int i = 0; i < buttons.Length && i < configBank.Towers.Length; i++)
-                buttons[i].interactable = evt.CurrentGold >= configBank.Towers[i].Cost;
+            for (int i = 0; i < _cachedButtons.Count && i < configBank.Towers.Length; i++)
+            {
+                _cachedButtons[i].interactable = evt.CurrentGold >= configBank.Towers[i].Cost;
+            }
         }
 
         // ----------------------------------------------------------
@@ -160,6 +170,12 @@ namespace TowerDefense.UI
             _eventBus.Unsubscribe<TowerPlacementFailedEvent>(OnPlacementFailed);
             _eventBus.Unsubscribe<TowerPlacementCancelledEvent>(OnPlacementCancelled);
             _eventBus.Unsubscribe<GoldChangedEvent>(OnGoldChanged);
+
+            foreach (var btn in _cachedButtons)
+            {
+                btn?.onClick.RemoveAllListeners();
+            }
+            _cachedButtons.Clear();
         }
     }
 }

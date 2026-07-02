@@ -16,7 +16,6 @@ namespace TowerDefense.Systems
         private AudioClip _musicVictory;
         private AudioClip _musicDefeat;
         private AudioClip _sfxEnemyDie;
-        private AudioClip _sfxEnemySpawn;
         private AudioClip _sfxTowerShoot;
         private AudioClip _sfxProjectileHit;
         private AudioClip _sfxBaseHit;
@@ -50,7 +49,6 @@ namespace TowerDefense.Systems
             _musicDefeat = Resources.Load<AudioClip>("Audio/mus_defeat");
 
             _sfxEnemyDie = Resources.Load<AudioClip>("Audio/sfx_enemy_die");
-            _sfxEnemySpawn = Resources.Load<AudioClip>("Audio/sfx_enemy_spawn");
             _sfxTowerShoot = Resources.Load<AudioClip>("Audio/sfx_tower_shoot");
             _sfxProjectileHit = Resources.Load<AudioClip>("Audio/sfx_projectile_hit");
             _sfxBaseHit = Resources.Load<AudioClip>("Audio/sfx_base_hit");
@@ -158,7 +156,6 @@ namespace TowerDefense.Systems
             _eventBus.Unsubscribe<GameVictoryEvent>(OnVictory);
             _eventBus.Unsubscribe<PlayerDiedEvent>(OnDefeat);
             _eventBus.Unsubscribe<PauseStateChangedEvent>(OnPauseChanged);
-
 
             if (_audioContainer != null)
             {
