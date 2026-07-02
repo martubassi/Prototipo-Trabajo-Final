@@ -8,11 +8,11 @@ namespace TowerDefense.Bootstrap
 {
     public sealed class LoadingController : MonoBehaviour
     {
-        [Header("ScenesConfig")]
+        [Header("Configuración de Escenas")]
         [SerializeField] private string _gameSceneName;
         [SerializeField] private string _previousSceneName;
 
-        [Header("UI Components")]
+        [Header("Componentes de UI")]
         [SerializeField] private Slider _progressBar;
         [SerializeField] private TextMeshProUGUI _progressText;
 
@@ -20,11 +20,17 @@ namespace TowerDefense.Bootstrap
         {
             StartCoroutine(LoadGameSequence());
         }
+
         private IEnumerator LoadGameSequence()
         {
+            Debug.Log("Iniciando secuencia de carga...");
+            float minDisplayTime = 1.5f;
+            float startTime = Time.time;
+
             //DownLoad previosu Scene
             if (SceneManager.GetSceneByName(_previousSceneName).isLoaded)
             {
+                Debug.Log($"Descargando escena previa: {_previousSceneName}");
                 yield return SceneManager.UnloadSceneAsync(_previousSceneName);
             }
 
@@ -40,6 +46,7 @@ namespace TowerDefense.Bootstrap
             }
 
             SetProgress(0.5f);
+            Debug.Log("Fase 1 terminada (Assets en memoria). Activando escena...");
 
             // --- Paso 3 ---
             asyncLoad.allowSceneActivation = true;
@@ -56,6 +63,8 @@ namespace TowerDefense.Bootstrap
                 SceneManager.SetActiveScene(gameScene);
             }
 
+            Debug.Log("Escena nueva activa. Inicializando GameInstaller...");
+
             // --- Paso 4 ---
             var installer = FindFirstObjectByType<GameInstaller>();
             if (installer != null)
@@ -64,14 +73,22 @@ namespace TowerDefense.Bootstrap
             }
             else
             {
+                Debug.LogWarning("No se encontró GameInstaller en la nueva escena.");
                 SetProgress(0.9f);
             }
 
             // --- Paso 5 ---
+            float elapsed = Time.time - startTime;
+            if (elapsed < minDisplayTime)
+            {
+                yield return new WaitForSeconds(minDisplayTime - elapsed);
+            }
 
             SetProgress(1f);
+            yield return new WaitForSeconds(0.2f);
 
             // --- Paso 6 ---
+            Debug.Log("Carga completa. Descargando pantalla de carga...");
             SceneManager.UnloadSceneAsync(gameObject.scene);
         }
 

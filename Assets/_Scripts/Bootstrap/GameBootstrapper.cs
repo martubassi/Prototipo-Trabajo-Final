@@ -209,9 +209,6 @@ namespace TowerDefense.Bootstrap
                     pausePanel: pauseRoot.gameObject,
                     resumeButton: pauseRoot.Find("ResumeButton")?.GetComponent<Button>(),
                     mainMenuButton: pauseRoot.Find("MainMenuButton")?.GetComponent<Button>(),
-                    masterSlider: pauseRoot.Find("MasterSlider")?.GetComponent<Slider>(),
-                    musicSlider: pauseRoot.Find("MusicSlider")?.GetComponent<Slider>(),
-                    sfxSlider: pauseRoot.Find("SfxSlider")?.GetComponent<Slider>(),
                     eventBus: eventBus
                 );
             }
