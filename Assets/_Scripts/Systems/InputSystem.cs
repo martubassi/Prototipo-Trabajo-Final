@@ -41,8 +41,6 @@ namespace TowerDefense.Systems
 
             if (!_isPlacing) return;
 
-
-
             // --- Tower preview and placement ---
             Ray ray = _camera.ScreenPointToRay(Input.mousePosition);
             if (Physics.Raycast(ray, out RaycastHit hit, 200f, _terrainLayer))
@@ -59,8 +57,6 @@ namespace TowerDefense.Systems
                     });
                 }
             }
-
-
             // Right-click to cancel.
             if (Input.GetMouseButtonDown(1))
                 _eventBus.Fire(new TowerPlacementCancelledEvent());

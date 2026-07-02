@@ -16,8 +16,7 @@ namespace TowerDefense.Bootstrap
 
         private MainMenuView _view;
 
-        private void Awake()
-            => _view = new MainMenuView(_startButton, _quitButton, _gameSceneName);
+        private void Awake() => _view = new MainMenuView(_startButton, _quitButton, _gameSceneName);
 
         private void OnDestroy() => _view?.Dispose();
     }

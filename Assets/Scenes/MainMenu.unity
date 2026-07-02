@@ -887,7 +887,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _startButton: {fileID: 1107030875}
   _quitButton: {fileID: 483232831}
-  _gameSceneName: SampleScene
+  _gameSceneName: Loading
 --- !u!4 &1710305676
 Transform:
   m_ObjectHideFlags: 0

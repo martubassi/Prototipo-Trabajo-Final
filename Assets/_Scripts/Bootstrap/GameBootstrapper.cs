@@ -1,22 +1,53 @@
 // ============================================================
 //  GameBootstrapper.cs  —  Bootstrap/
+//  Clase C# pura. Sin MonoBehaviour.
+//
+//  La inicialización pesada ahora corre como corutina, dividida
+//  en fases, reportando progreso de 0f a 1f via callback.
 // ============================================================
 
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using TowerDefense.Core;
 using TowerDefense.Config;
+using TowerDefense.Core;
 using TowerDefense.Systems;
 using TowerDefense.Pools;
 using TowerDefense.Services;
 using TowerDefense.UI;
+using System;
+using System.Collections;
 
 namespace TowerDefense.Bootstrap
 {
     public sealed class GameBootstrapper
     {
-        public PoolRegistry Pools { get; }
+        public PoolRegistry Pools { get; private set; }
+
+        private readonly UpdateManager _updateManager;
+        private readonly WaveConfigBank _waveConfigBank;
+        private readonly TowerConfigBank _towerConfigBank;
+        private readonly Vector3[] _waypointPositions;
+        private readonly GameObject _enemyPrefab;
+        private readonly GameObject _projectilePrefab;
+        private readonly GameObject _fxPrefab;
+        private readonly Transform _poolContainer;
+        private readonly Canvas _gameCanvas;
+        private readonly Camera _gameCamera;
+        private readonly LayerMask _terrainLayer;
+
+        private EventBus _eventBus;
+        private ServiceLocator _serviceLocator;
+
+        private GridSystem _gridSystem;
+        private EnemySystem _enemySystem;
+        private ProjectileSystem _projectileSystem;
+        private TowerSystem _towerSystem;
+        private WaveSystem _waveSystem;
+        private BaseSystem _baseSystem;
+        private EconomySystem _economySystem;
+        private InputSystem _inputSystem;
+        private PauseSystem _pauseSystem;
 
         private HUDView _hud;
         private PauseUIView _pauseUI;
@@ -37,62 +68,123 @@ namespace TowerDefense.Bootstrap
             Camera gameCamera,
             LayerMask terrainLayer)
         {
-            // 1. Infraestructura
-            var eventBus = new EventBus();
-            var serviceLocator = new ServiceLocator();
-
-            // 2. Pools
-            Pools = PoolFactory.CreateAll(
-                enemyPrefab, projectilePrefab, fxPrefab, poolContainer);
-            towerConfigBank.InitPools(poolContainer);
-
-            // 3. Sistemas
-            var gridSystem = new GridSystem(cellSize: 2f);
-            gridSystem.RegisterPath(waypointPositions);
-
-            var enemySystem = new EnemySystem(eventBus, Pools.Enemies,
-                                                   Pools.FX, waypointPositions);
-            var projectileSystem = new ProjectileSystem(eventBus, Pools.Projectiles,
-                                                        Pools.FX, enemySystem);
-            var towerSystem = new TowerSystem(eventBus, enemySystem, Pools.Projectiles,
-                                                   towerConfigBank, gridSystem);
-            var waveSystem = new WaveSystem(waveConfigBank, eventBus,
-                                                  Pools.Enemies, enemySystem);
-            var baseSystem = new BaseSystem(eventBus, updateManager, maxHealth: 20);
-            var economySystem = new EconomySystem(eventBus, startingGold: 150);
-            var inputSystem = new InputSystem(eventBus, gameCamera, terrainLayer);
-            var pauseSystem = new PauseSystem(updateManager, eventBus);
-            _audioManager = new AudioManager(eventBus);
-
-            // 5. UpdateManager
-            updateManager.Register(inputSystem);
-            updateManager.Register(enemySystem);
-            updateManager.Register(projectileSystem);
-            updateManager.Register(towerSystem);
-            updateManager.RegisterLowFrequency(waveSystem);
-            updateManager.SetLowFrequencyInterval(0.1f);
-
-            // 6. ServiceLocator
-            serviceLocator.Register<IWaveService>(waveSystem);
-            serviceLocator.Register<IEnemyService>(enemySystem);
-            serviceLocator.Register<ITowerService>(towerSystem);
-            serviceLocator.Register<IBaseService>(baseSystem);
-            serviceLocator.Register<IEconomyService>(economySystem);
-            serviceLocator.Register<IGridService>(gridSystem);
-            serviceLocator.Register<ITowerConfigService>(towerConfigBank);
-
-            // 7. UI
-            InitUI(gameCanvas, eventBus, serviceLocator, updateManager);
-
-            // 8. Arrancar
-            waveSystem.StartGame();
+            _updateManager = updateManager;
+            _waveConfigBank = waveConfigBank;
+            _towerConfigBank = towerConfigBank;
+            _waypointPositions = waypointPositions;
+            _enemyPrefab = enemyPrefab;
+            _projectilePrefab = projectilePrefab;
+            _fxPrefab = fxPrefab;
+            _poolContainer = poolContainer;
+            _gameCanvas = gameCanvas;
+            _gameCamera = gameCamera;
+            _terrainLayer = terrainLayer;
         }
 
-        private void InitUI(Canvas canvas, EventBus eventBus,
-                            ServiceLocator locator, UpdateManager updateManager)
+        public IEnumerator InitializeAsync(Action<float> onProgress)
         {
-            if (canvas == null) return;
+            if (!ValidateDependencies())
+            {
+                Debug.LogError("[GameBootstrapper] Faltan dependencias criticas. Abortando inicializacion.");
+                yield break;
+            }
+            onProgress?.Invoke(0.05f);
+            yield return null;
 
+            // --- Fase 1 ---
+            _eventBus = new EventBus();
+            _serviceLocator = new ServiceLocator();
+            onProgress?.Invoke(0.10f);
+            yield return null;
+
+            // --- Fase 2 ---
+            Pools = PoolFactory.CreateAll(
+                _enemyPrefab, _projectilePrefab, _fxPrefab, _poolContainer);
+            onProgress?.Invoke(0.35f);
+            Debug.Log("Progress 35%");
+            yield return null;
+
+            _towerConfigBank.InitPools(_poolContainer);
+            onProgress?.Invoke(0.45f);
+            Debug.Log("Progress 45%");
+            yield return null;
+
+            // --- Fase 3 ---
+            _gridSystem = new GridSystem(cellSize: 2f);
+            _gridSystem.RegisterPath(_waypointPositions);
+
+            _enemySystem = new EnemySystem(_eventBus, Pools.Enemies, Pools.FX, _waypointPositions);
+            _projectileSystem = new ProjectileSystem(_eventBus, Pools.Projectiles, Pools.FX, _enemySystem);
+            _towerSystem = new TowerSystem(_eventBus, _enemySystem, Pools.Projectiles, _towerConfigBank, _gridSystem);
+            _waveSystem = new WaveSystem(_waveConfigBank, _eventBus, Pools.Enemies, _enemySystem);
+            _baseSystem = new BaseSystem(_eventBus, _updateManager, maxHealth: 20);
+            _economySystem = new EconomySystem(_eventBus, startingGold: 150);
+            _inputSystem = new InputSystem(_eventBus, _gameCamera, _terrainLayer);
+            _pauseSystem = new PauseSystem(_updateManager, _eventBus);
+            _audioManager = new AudioManager(_eventBus);
+
+            onProgress?.Invoke(0.60f);
+            Debug.Log("Progress 60%");
+            yield return null;
+
+            // --- Fase 4 ---
+            _updateManager.Register(_inputSystem);
+            _updateManager.Register(_enemySystem);
+            _updateManager.Register(_projectileSystem);
+            _updateManager.Register(_towerSystem);
+            _updateManager.RegisterLowFrequency(_waveSystem);
+            _updateManager.SetLowFrequencyInterval(0.1f);
+
+            onProgress?.Invoke(0.65f);
+            Debug.Log("Progress 65%");
+            yield return null;
+
+            // --- Fase 5 ---
+            _serviceLocator.Register<IWaveService>(_waveSystem);
+            _serviceLocator.Register<IEnemyService>(_enemySystem);
+            _serviceLocator.Register<ITowerService>(_towerSystem);
+            _serviceLocator.Register<IBaseService>(_baseSystem);
+            _serviceLocator.Register<IEconomyService>(_economySystem);
+            _serviceLocator.Register<IGridService>(_gridSystem);
+            _serviceLocator.Register<ITowerConfigService>(_towerConfigBank);
+
+            onProgress?.Invoke(0.70f);
+            yield return null;
+
+            // --- Fase 6 ---
+            yield return InitUIAsync(_gameCanvas, _eventBus, _serviceLocator, p =>
+                onProgress?.Invoke(0.70f + p * 0.25f) // 0.70 -> 0.95
+            );
+
+            // --- Fase 7 ---
+            _waveSystem.StartGame();
+            onProgress?.Invoke(1f);
+        }
+
+        private bool ValidateDependencies()
+        {
+            bool ok = true;
+            if (_updateManager == null) { Debug.LogError("[GameBootstrapper] UpdateManager null"); ok = false; }
+            if (_waveConfigBank == null) { Debug.LogError("[GameBootstrapper] WaveConfigBank null"); ok = false; }
+            if (_towerConfigBank == null) { Debug.LogError("[GameBootstrapper] TowerConfigBank null"); ok = false; }
+            if (_enemyPrefab == null) { Debug.LogError("[GameBootstrapper] EnemyPrefab null"); ok = false; }
+            if (_projectilePrefab == null) { Debug.LogError("[GameBootstrapper] ProjectilePrefab null"); ok = false; }
+            if (_fxPrefab == null) { Debug.LogError("[GameBootstrapper] FxPrefab null"); ok = false; }
+            if (_poolContainer == null) { Debug.LogError("[GameBootstrapper] PoolContainer null"); ok = false; }
+            if (_gameCanvas == null) { Debug.LogError("[GameBootstrapper] GameCanvas null"); ok = false; }
+            if (_gameCamera == null) { Debug.LogError("[GameBootstrapper] GameCamera null"); ok = false; }
+            return ok;
+        }
+
+        private IEnumerator InitUIAsync(Canvas canvas, EventBus eventBus, ServiceLocator locator, Action<float> onProgress)
+        {
+            if (canvas == null)
+            {
+                onProgress?.Invoke(1f);
+                yield break;
+            }
+
+            // --- HUD ---
             var hudRoot = canvas.transform.Find("HUD");
             if (hudRoot != null)
             {
@@ -106,7 +198,10 @@ namespace TowerDefense.Bootstrap
                     locator: locator
                 );
             }
+            onProgress?.Invoke(0.25f);
+            yield return null;
 
+            // --- Pausa ---
             var pauseRoot = canvas.transform.Find("PausePanel");
             if (pauseRoot != null)
             {
@@ -117,7 +212,10 @@ namespace TowerDefense.Bootstrap
                     eventBus: eventBus
                 );
             }
+            onProgress?.Invoke(0.5f);
+            yield return null;
 
+            // --- Game Over ---
             var gameOverRoot = canvas.transform.Find("GameOverPanel");
             if (gameOverRoot != null)
             {
@@ -130,7 +228,10 @@ namespace TowerDefense.Bootstrap
                     eventBus: eventBus
                 );
             }
+            onProgress?.Invoke(0.75f);
+            yield return null;
 
+            // --- Tower Selection ---
             var towerSelRoot = canvas.transform.Find("TowerSelection");
             if (towerSelRoot != null)
             {
@@ -143,6 +244,7 @@ namespace TowerDefense.Bootstrap
                     locator: locator
                 );
             }
+            onProgress?.Invoke(1f);
         }
 
         public void Dispose()
