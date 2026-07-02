@@ -34,7 +34,6 @@ namespace TowerDefense.UI
             _mainMenuButton?.onClick.AddListener(OnMainMenuClicked);
 
             _pausePanel?.SetActive(false);
-            Debug.Log($"PausePanel = {_pausePanel == null}");
         }
 
         private void OnPauseStateChanged(PauseStateChangedEvent evt)

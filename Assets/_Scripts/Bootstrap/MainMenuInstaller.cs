@@ -1,10 +1,5 @@
 // ============================================================
 //  MainMenuInstaller.cs  —  Bootstrap/
-//  MONOBEHAVIOUR — instalador del menu principal.
-//  Instancia MainMenuView (C# pura) pasandole los botones.
-//
-//  Es el unico MB de la escena MainMenu.
-//  La escena de juego tiene GameInstaller + UpdateManager.
 // ============================================================
 
 using UnityEngine;

@@ -1,27 +1,5 @@
 // ============================================================
 //  ObjectPool.cs  —  Pools/
-//  Clase C# pura generica. Sin MonoBehaviour.
-//
-//  Pool generico que funciona con CUALQUIER tipo, no solo
-//  SceneView. Se instancia con un factory delegate, lo que
-//  permite usarlo con SceneView, ParticleSystem, AudioSource,
-//  o cualquier clase propia.
-//
-//  USO con SceneView:
-//    var enemyPool = new ObjectPool<SceneView>(
-//        factory:    () => Object.Instantiate(prefab, container),
-//        onGet:      v  => v.gameObject.SetActive(true),
-//        onReturn:   v  => v.Release(),
-//        initialSize: 40
-//    );
-//
-//  USO con clase pura C#:
-//    var dataPool = new ObjectPool<EnemyData>(
-//        factory:    () => new EnemyData(),
-//        onGet:      d  => d.Reset(),
-//        onReturn:   d  => { },
-//        initialSize: 40
-//    );
 // ============================================================
 
 using System;
@@ -33,15 +11,15 @@ namespace TowerDefense.Pools
     public sealed class ObjectPool<T> where T : class
     {
         // ----------------------------------------------------------
-        // Estado
+        // State
         // ----------------------------------------------------------
         private readonly Stack<T> _available;
-        private readonly List<T> _active;       // para busquedas y devolucion segura
+        private readonly List<T> _active;       
 
-        private readonly Func<T> _factory;      // crea una instancia nueva
-        private readonly Action<T> _onGet;        // se llama al sacar del pool
-        private readonly Action<T> _onReturn;     // se llama al devolver al pool
-        private readonly Action<T> _onDispose;    // se llama al limpiar todo (opcional)
+        private readonly Func<T> _factory;      
+        private readonly Action<T> _onGet;        
+        private readonly Action<T> _onReturn;     
+        private readonly Action<T> _onDispose;    
 
         private readonly string _debugName;
 
@@ -49,12 +27,12 @@ namespace TowerDefense.Pools
         // Constructor
         // ----------------------------------------------------------
 
-        /// <param name="factory">Funcion que crea una instancia nueva de T.</param>
-        /// <param name="onGet">Accion al sacar del pool (ej: SetActive(true)).</param>
-        /// <param name="onReturn">Accion al devolver al pool (ej: SetActive(false)).</param>
-        /// <param name="initialSize">Cantidad de instancias pre-creadas.</param>
-        /// <param name="onDispose">Opcional: accion al destruir el pool completo.</param>
-        /// <param name="debugName">Nombre para logs de warning.</param>
+        /// <param name="factory">Function that creates a new instance of T.</param>
+        /// <param name="onGet">Action upon withdrawal from the pool.</param>
+        /// <param name="onReturn">Action upon return to the pool.</param>
+        /// <param name="initialSize">Number of pre-created instances.</param>
+        /// <param name="onDispose">Action taken when destroying the entire pool.</param>
+        /// <param name="debugName">Name for warning logs.</param>
         public ObjectPool(
             Func<T> factory,
             Action<T> onGet,
@@ -82,14 +60,14 @@ namespace TowerDefense.Pools
         // ----------------------------------------------------------
 
         /// <summary>
-        /// Saca una instancia del pool lista para usar.
-        /// Si el pool esta vacio, instancia una nueva (crece dinamicamente).
+        /// Retrieve an instance from the pool that is ready for use.
+        /// If the pool is empty, instantiate a new one (it grows dynamically).
         /// </summary>
         public T Get()
         {
             T item = _available.Count > 0
                 ? _available.Pop()
-                : CreateNew();         // pool agotado: crece
+                : CreateNew();         
 
             _active.Add(item);
             _onGet(item);
@@ -97,8 +75,8 @@ namespace TowerDefense.Pools
         }
 
         /// <summary>
-        /// Devuelve una instancia al pool.
-        /// Ignorada si el item no pertenece a este pool.
+        /// Returns an instance to the pool.
+        /// Ignored if the item does not belong to this pool.
         /// </summary>
         public void Return(T item)
         {
@@ -114,12 +92,11 @@ namespace TowerDefense.Pools
         }
 
         /// <summary>
-        /// Devuelve TODOS los items activos al pool de una vez.
-        /// Util al resetear una wave o reiniciar el juego.
+        /// Returns ALL active items to the pool at once.
+        /// Useful when resetting a wave or restarting the game.
         /// </summary>
         public void ReturnAll()
         {
-            // Iteramos en reversa para no invalidar indices si Return modifica _active
             for (int i = _active.Count - 1; i >= 0; i--)
             {
                 _onReturn(_active[i]);
@@ -129,8 +106,8 @@ namespace TowerDefense.Pools
         }
 
         /// <summary>
-        /// Ejecuta onDispose en todas las instancias y limpia el pool.
-        /// Llamar solo al destruir la escena.
+        /// Executes onDispose on all instances and clears the pool.
+        /// Call only when destroying the scene.
         /// </summary>
         public void Dispose()
         {
@@ -144,15 +121,14 @@ namespace TowerDefense.Pools
         }
 
         // ----------------------------------------------------------
-        // Consultas
+        // Inquiries
         // ----------------------------------------------------------
         public int AvailableCount => _available.Count;
         public int ActiveCount => _active.Count;
         public int TotalCount => _available.Count + _active.Count;
 
         /// <summary>
-        /// Busca un item activo por predicado.
-        /// Util para que ProjectileSystem encuentre una view por EntityId.
+        /// Search for an active item by predicate.
         /// </summary>
         public T FindActive(Func<T, bool> predicate)
         {
@@ -162,7 +138,7 @@ namespace TowerDefense.Pools
         }
 
         // ----------------------------------------------------------
-        // Interno
+        // Internal
         // ----------------------------------------------------------
         private int _totalCreated = 0;
 
@@ -172,8 +148,8 @@ namespace TowerDefense.Pools
             _totalCreated++;
 
             if (_totalCreated > TotalCount + 1)
-                Debug.LogWarning($"[{_debugName}] Pool agotado. Instancia extra #{_totalCreated}. " +
-                                 "Considera aumentar initialSize.");
+                Debug.LogWarning($"[{_debugName}] Pool exhausted. Extra instance. #{_totalCreated}. " +
+                                 "Consider increasing initialSize.");
             return item;
         }
     }

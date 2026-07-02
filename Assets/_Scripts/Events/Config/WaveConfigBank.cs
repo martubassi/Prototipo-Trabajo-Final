@@ -1,7 +1,6 @@
 // ============================================================
 //  WaveConfigBank.cs  —  Config/
-//  ScriptableObject que agrupa todas las waves en orden.
-//  Se crea desde Assets > Create > TowerDefense > WaveConfigBank
+//  ScriptableObject that groups all the waves in order.
 // ============================================================
 
 using UnityEngine;

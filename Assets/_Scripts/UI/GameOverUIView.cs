@@ -47,15 +47,15 @@ namespace TowerDefense.UI
         private void OnVictory(GameVictoryEvent evt)
         {
             _panel?.SetActive(true);
-            _titleText?.SetText("VICTORIA");
-            _subtitleText?.SetText("Eliminaste a todos");
+            _titleText?.SetText("VICTORY");
+            _subtitleText?.SetText("You eliminated all the enemies.");
         }
 
         private void OnDefeat(PlayerDiedEvent evt)
         {
             _panel?.SetActive(true);
-            _titleText?.SetText("DERROTA");
-            _subtitleText?.SetText("La base fue destruida.");
+            _titleText?.SetText("DEFEAT");
+            _subtitleText?.SetText("The base was destroyed.");
         }
 
         private void Restart()

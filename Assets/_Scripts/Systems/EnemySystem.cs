@@ -1,13 +1,5 @@
 // ============================================================
 //  EnemySystem.cs  —  Systems/
-//  Clase C# pura. Implementa IUpdatable e IEnemyService.
-//
-//  Cambios 3D:
-//    - Movimiento en XZ (Y fijo en 0 o terreno)
-//    - Pasa direccion de movimiento a UpdateTransform()
-//      para que el Animator y la rotacion funcionen bien
-//    - Flash de daño via SetColor() que soporta SkinnedRenderer
-//    - Trigger de animacion "Die" al morir
 // ============================================================
 
 using System.Collections.Generic;
@@ -30,7 +22,6 @@ namespace TowerDefense.Systems
         private readonly List<EnemyData> _enemies = new List<EnemyData>(64);
         private readonly List<SceneView> _views = new List<SceneView>(64);
 
-        // Acumula el tiempo del flash rojo por enemigo
         private readonly List<float> _damageFlashTimers = new List<float>(64);
 
         private const float WAYPOINT_REACH_DIST = 0.5f;
@@ -38,7 +29,6 @@ namespace TowerDefense.Systems
         private const string ANIM_SPEED = "Speed";
         private const string ANIM_DIE = "Die";
 
-        // IEnemyService
         public int ActiveCount => _enemies.Count;
 
         public EnemySystem(EventBus eventBus, ObjectPool<SceneView> enemyPool,
@@ -53,7 +43,7 @@ namespace TowerDefense.Systems
         }
 
         // ----------------------------------------------------------
-        // API publica — llamada por WaveSystem
+        // Public API — called by WaveSystem
         // ----------------------------------------------------------
         public void SpawnEnemy(EnemyData data)
         {
@@ -66,7 +56,6 @@ namespace TowerDefense.Systems
             _damageFlashTimers.Add(0f);
         }
 
-        // IEnemyService
         public bool TryGetEnemyInRange(Vector3 origin, float range,
                                        out EnemyData target, out int index)
         {
@@ -76,7 +65,6 @@ namespace TowerDefense.Systems
 
             for (int i = 0; i < _enemies.Count; i++)
             {
-                // Comparar distancia en XZ ignorando altura
                 Vector3 flat = _enemies[i].Position;
                 flat.y = origin.y;
                 if (Vector3.Distance(origin, flat) > range) continue;
@@ -92,7 +80,6 @@ namespace TowerDefense.Systems
             return index >= 0;
         }
 
-        // IEnemyService
         public bool TryGetPositionById(int id, out Vector3 pos)
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -105,34 +92,31 @@ namespace TowerDefense.Systems
             return false;
         }
 
-        // IUpdatable — alta frecuencia
         public void Tick(float deltaTime)
         {
             for (int i = _enemies.Count - 1; i >= 0; i--)
             {
                 var data = _enemies[i];
 
-                // --- Flash de daño ---
+                // --- Damage burst ---
                 if (_damageFlashTimers[i] > 0f)
                 {
                     _damageFlashTimers[i] -= deltaTime;
                     if (_damageFlashTimers[i] <= 0f)
-                        _views[i].SetColor(Color.white); // restaurar color
+                        _views[i].SetColor(Color.white); 
                 }
 
-                // --- Movimiento hacia waypoint en XZ ---
+                // --- Movement towards waypoint in XZ ---
                 if (data.WaypointIndex < _waypoints.Length)
                 {
                     Vector3 target = _waypoints[data.WaypointIndex];
-                    target.y = data.Position.y;   // mantener altura
+                    target.y = data.Position.y;
                     Vector3 direction = (target - data.Position).normalized;
 
                     data.Position += direction * data.Speed * deltaTime;
 
-                    // Pasar la direccion para que la view rote correctamente
                     _views[i].UpdateTransform(data.Position, direction);
 
-                    // Actualizar blend tree de animacion con la velocidad actual
                     _views[i].SetAnimatorFloat(ANIM_SPEED, data.Speed);
 
                     if (Vector3.Distance(data.Position, target) < WAYPOINT_REACH_DIST)
@@ -149,7 +133,7 @@ namespace TowerDefense.Systems
         }
 
         // ----------------------------------------------------------
-        // Recibir impacto de proyectil
+        // Sustain a projectile impact
         // ----------------------------------------------------------
         private void OnProjectileHit(ProjectileHitEvent evt)
         {
@@ -161,7 +145,6 @@ namespace TowerDefense.Systems
                 data.Health -= evt.Damage;
                 _enemies[i] = data;
 
-                // Flash rojo de daño
                 _views[i].SetColor(Color.red);
                 _damageFlashTimers[i] = DAMAGE_FLASH_DURATION;
 
@@ -173,7 +156,7 @@ namespace TowerDefense.Systems
         }
 
         // ----------------------------------------------------------
-        // Eliminar enemigo
+        // Eliminate enemy
         // ----------------------------------------------------------
         private void RemoveEnemy(int index, bool reachedBase)
         {
@@ -182,10 +165,8 @@ namespace TowerDefense.Systems
 
             if (!reachedBase)
             {
-                // Disparar animacion de muerte antes de devolver al pool
                 view.SetAnimatorTrigger(ANIM_DIE);
 
-                // FX de muerte en posicion del enemigo
                 var fx = _fxPool.Get();
                 fx.Bind(-1, data.Position);
 
@@ -212,7 +193,7 @@ namespace TowerDefense.Systems
         }
 
         // ----------------------------------------------------------
-        // Progreso del enemigo en el segmento actual
+        // Enemy progress in the current segment
         // ----------------------------------------------------------
         private float WaypointProgress(EnemyData data)
         {

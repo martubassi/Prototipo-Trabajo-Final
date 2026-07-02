@@ -1,15 +1,5 @@
 // ============================================================
 //  UpdateManager.cs
-//  MONOBEHAVIOUR 2 de 3.
-//
-//  Es el ÚNICO script del proyecto que usa Update() de Unity.
-//  Todas las demás clases reciben Tick(deltaTime) desde aquí.
-//
-//  Responsabilidades:
-//    - Registrar / desregistrar sistemas (IUpdatable)
-//    - Controlar pausa del juego completo
-//    - Separar sistemas de alta frecuencia y baja frecuencia
-//    - Ordenar la ejecución de sistemas
 // ============================================================
 
 using System.Collections.Generic;
@@ -21,30 +11,30 @@ namespace TowerDefense.Core
     public sealed class UpdateManager : MonoBehaviour
     {
         // ----------------------------------------------------------
-        // Campos internos (no expuestos al Inspector)
+        // Internal fields (not exposed to the Inspector)
         // ----------------------------------------------------------
 
-        // Sistemas que se actualizan cada frame
+        // Systems that update every frame
         private readonly List<IUpdatable> _highFrequency = new List<IUpdatable>(16);
 
-        // Sistemas que se actualizan cada N segundos (ej: WaveSystem)
+        // Systems that update every N seconds
         private readonly List<IUpdatable> _lowFrequency = new List<IUpdatable>(8);
 
-        // Copia temporal para iterar sin romper la lista si algo
-        // se desregistra durante el Tick (evita InvalidOperationException)
+        // Temporary copy to iterate without breaking the list if something happens
+        // unregisters during the Tick (avoids InvalidOperationException)
         private readonly List<IUpdatable> _tickBuffer = new List<IUpdatable>(16);
 
         private bool _isPaused = false;
         private float _lowFrequencyTimer = 0f;
-        private float _lowFrequencyInterval = 0.1f; // 10 veces por segundo
+        private float _lowFrequencyInterval = 0.1f; // 10 times per second
 
         // ----------------------------------------------------------
-        // API pública
+        // API public
         // ----------------------------------------------------------
 
         /// <summary>
-        /// Registra un sistema para recibir Tick() cada frame.
-        /// Llamar desde GameBootstrapper.Awake().
+        /// Registers a system to receive Tick() every frame.
+        /// Call from GameBootstrapper.Awake() .
         /// </summary>
         public void Register(IUpdatable system)
         {
@@ -53,9 +43,8 @@ namespace TowerDefense.Core
         }
 
         /// <summary>
-        /// Registra un sistema para recibir Tick() cada
-        /// lowFrequencyInterval segundos (menos presión de CPU).
-        /// Útil para WaveSystem, UISystem, etc.
+        /// Register a system to receive Tick() every
+        /// lowFrequencyInterval seconds.
         /// </summary>
         public void RegisterLowFrequency(IUpdatable system)
         {
@@ -64,7 +53,7 @@ namespace TowerDefense.Core
         }
 
         /// <summary>
-        /// Desregistra un sistema. Seguro llamarlo en cualquier momento.
+        /// Unregister a system. Safe to call at any time.
         /// </summary>
         public void Unregister(IUpdatable system)
         {
@@ -73,8 +62,8 @@ namespace TowerDefense.Core
         }
 
         /// <summary>
-        /// Pausa o reanuda todos los sistemas.
-        /// La UI de pausa llama a esto — no a Time.timeScale.
+        /// Pause or resume all systems.
+        /// The pause UI calls this—not Time.timeScale.
         /// </summary>
         public void SetPaused(bool paused)
         {
@@ -84,7 +73,7 @@ namespace TowerDefense.Core
         public bool IsPaused => _isPaused;
 
         // ----------------------------------------------------------
-        // Game Loop — ÚNICO Update() del proyecto
+        // Game Loop
         // ----------------------------------------------------------
 
         private void Update()
@@ -93,14 +82,14 @@ namespace TowerDefense.Core
 
             float dt = Time.deltaTime;
 
-            // --- Alta frecuencia: todos los sistemas activos ---
+            // --- High frequency: all systems active ---
             _tickBuffer.Clear();
             _tickBuffer.AddRange(_highFrequency);
 
             for (int i = 0; i < _tickBuffer.Count; i++)
                 _tickBuffer[i].Tick(dt);
 
-            // --- Baja frecuencia: solo cada N segundos ---
+            // --- Low frequency: only every N seconds ---
             _lowFrequencyTimer += dt;
             if (_lowFrequencyTimer >= _lowFrequencyInterval)
             {
@@ -115,12 +104,12 @@ namespace TowerDefense.Core
         }
 
         // ----------------------------------------------------------
-        // Configuración (llamada desde GameBootstrapper)
+        // Configuration
         // ----------------------------------------------------------
 
         /// <summary>
-        /// Ajusta el intervalo de baja frecuencia.
-        /// Por defecto 0.1s (10 ticks/seg).
+        /// Adjust the low-frequency interval.
+        /// Default 0.1s (10 ticks/sec).
         /// </summary>
         public void SetLowFrequencyInterval(float seconds)
         {

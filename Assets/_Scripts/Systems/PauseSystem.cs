@@ -1,6 +1,5 @@
 // ============================================================
 //  PauseSystem.cs  —  Systems/
-//  Clase C# pura. Sin IUpdatable.
 // ============================================================
 
 using TowerDefense.Core;
@@ -28,8 +27,8 @@ namespace TowerDefense.Systems
             bool paused = !_updateManager.IsPaused;
             _updateManager.SetPaused(paused);
 
-            // Struct initializer — requiere que PauseStateChangedEvent
-            // tenga exactamente: public bool IsPaused;
+            // Struct initializer — requires that PauseStateChangedEvent
+            // have exactly: public bool IsPaused;
             _eventBus.Fire(new PauseStateChangedEvent { IsPaused = paused });
         }
     }

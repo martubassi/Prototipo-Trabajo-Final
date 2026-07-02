@@ -1,8 +1,5 @@
 // ============================================================
 //  MainMenuView.cs  —  UI/
-//  IMPORTANTE: esta clase va en la escena "MainMenu" que es
-//  independiente. Necesita su propio instalador minimo.
-//  MainMenuInstaller (MB) la instancia pasandole los botones.
 // ============================================================
 
 using UnityEngine;

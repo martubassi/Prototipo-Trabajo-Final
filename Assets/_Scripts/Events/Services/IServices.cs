@@ -1,9 +1,5 @@
 // ============================================================
 //  IServices.cs  —  Services/
-//  Todas las interfaces de servicio del juego en un archivo.
-//
-//  Los sistemas las implementan. La UI y otros sistemas las
-//  consumen via ServiceLocator — sin conocer la clase concreta.
 // ============================================================
 
 using UnityEngine;
@@ -44,7 +40,6 @@ namespace TowerDefense.Services
         bool CanAfford(int cost);
     }
 
-    // Expone GridSystem a la UI de seleccion sin acoplarla al sistema concreto
     public interface IGridService
     {
         bool TryGetPlacementPosition(Vector3 hitPoint,
@@ -53,7 +48,6 @@ namespace TowerDefense.Services
         bool IsCellAvailable(Vector2Int cell);
     }
 
-    // Expone TowerConfigBank a la UI para construir los botones
     public interface ITowerConfigService
     {
         TowerDefense.Config.TowerConfig[] Towers { get; }

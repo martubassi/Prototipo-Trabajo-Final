@@ -1,7 +1,6 @@
 // ============================================================
 //  WaveConfig.cs  —  Config/
-//  ScriptableObject con la configuracion de una wave.
-//  Se crea desde Assets > Create > TowerDefense > WaveConfig
+//  ScriptableObject containing the configuration for a wave.
 // ============================================================
 
 using UnityEngine;

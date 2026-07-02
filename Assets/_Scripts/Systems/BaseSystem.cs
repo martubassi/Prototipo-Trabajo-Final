@@ -1,9 +1,3 @@
-// ============================================================
-//  BaseSystem.cs  —  Systems/
-//  Clase C# pura. Sin IUpdatable — solo reactivo a eventos.
-//  Implementa IBaseService.
-// ============================================================
-
 using TowerDefense.Core;
 using TowerDefense.Events;
 using TowerDefense.Services;
@@ -13,17 +7,18 @@ namespace TowerDefense.Systems
     public sealed class BaseSystem : IBaseService
     {
         private readonly EventBus _eventBus;
+        private readonly UpdateManager _updateManager; // para pausar todo al perder
 
         private int _currentHealth;
         private bool _defeated = false;
 
-        // IBaseService
         public int CurrentHealth => _currentHealth;
         public int MaxHealth { get; }
 
-        public BaseSystem(EventBus eventBus, int maxHealth)
+        public BaseSystem(EventBus eventBus, UpdateManager updateManager, int maxHealth)
         {
             _eventBus = eventBus;
+            _updateManager = updateManager;
             MaxHealth = maxHealth;
             _currentHealth = maxHealth;
 
@@ -47,6 +42,10 @@ namespace TowerDefense.Systems
             if (_currentHealth <= 0)
             {
                 _defeated = true;
+
+                // Detener todos los sistemas — enemigos dejan de moverse
+                _updateManager.SetPaused(true);
+
                 _eventBus.Fire(new PlayerDiedEvent());
             }
         }

@@ -1,7 +1,5 @@
 // ============================================================
 //  EventBus.cs  —  Core/
-//  Sin cambios en la implementación base.
-//  Se agregan todos los eventos del tower defense 3D.
 // ============================================================
 
 using System;
@@ -43,13 +41,12 @@ namespace TowerDefense.Core
 }
 
 // ============================================================
-//  Todos los eventos del juego — Events/
-//  Structs = sin garbage collection
+//  All game events
 // ============================================================
 
 namespace TowerDefense.Events
 {
-    // --- Enemigos ---
+    // --- Enemies ---
     public struct EnemyDiedEvent
     {
         public int EnemyId;
@@ -107,7 +104,7 @@ namespace TowerDefense.Events
         public int Damage;
     }
 
-    // --- Torretas ---
+    // --- Towers ---
     public struct TowerPlacementRequestEvent
     {
         public Vector2Int GridCell;
@@ -127,51 +124,51 @@ namespace TowerDefense.Events
         public string Reason;
     }
 
-    // --- Economia ---
+    // --- Economy ---
     public struct GoldChangedEvent
     {
         public int CurrentGold;
     }
-    // --- Input / Pausa ---
+    // --- Input / Pause ---
 
-    /// <summary>El jugador presiono Escape.</summary>
+    /// <summary>The player pressed Escape.</summary>
     public struct PauseRequestedEvent
     {
 
     }
 
-    /// <summary>El estado de pausa cambio.</summary>
+    /// <summary>The pause state changed.</summary>
     public struct PauseStateChangedEvent
     {
         public bool IsPaused;
     }
 
-    /// <summary>La UI selecciono un tipo de torreta para colocar.</summary>
+    /// <summary>The UI selected a type of turret to place.</summary>
     public struct TowerTypeSelectedEvent
     {
         public int TowerType;
     }
 
-    /// <summary>El jugador cancelo la colocacion (click derecho).</summary>
+    /// <summary>The player cancelled the placement (right-click).</summary>
     public struct TowerPlacementCancelledEvent
     {
 
     }
 
-    /// <summary>InputSystem detecto hover sobre el terreno con torreta seleccionada.</summary>
+    /// <summary>The InputSystem detected a hover over the terrain with the turret selected.</summary>
     public struct PlacementPreviewEvent
     {
         public UnityEngine.Vector3 HitPoint;
     }
 
-    /// <summary>InputSystem detecto click izquierdo sobre el terreno.</summary>
+    /// <summary>The InputSystem detected a left-click on the terrain.</summary>
     public struct PlacementClickedEvent
     {
         public UnityEngine.Vector3 HitPoint;
         public int TowerType;
     }
 
-    /// <summary>Solicita ocultar el feedback de UI despues de N segundos.</summary>
+    /// <summary>Request to hide UI feedback after N seconds.</summary>
     public struct UIFeedbackAutoHideEvent
     {
         public float DelaySeconds;

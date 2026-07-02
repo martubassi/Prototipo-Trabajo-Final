@@ -1,7 +1,5 @@
 // ============================================================
 //  GameInstaller.cs  —  Bootstrap/
-//  MONOBEHAVIOUR — uno de los 2 unicos MB del proyecto.
-//  Solo campos serializados + Awake() + OnDestroy().
 // ============================================================
 
 using System;

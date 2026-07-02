@@ -1,7 +1,5 @@
 // ============================================================
 //  EnemyData.cs  —  Data/
-//  Struct de datos de un enemigo activo.
-//  Sin MonoBehaviour, sin Unity (excepto Vector3).
 // ============================================================
 
 using UnityEngine;
@@ -15,8 +13,8 @@ namespace TowerDefense.Data
         public int Health;
         public int MaxHealth;
         public float Speed;
-        public int Reward;       // oro que da al morir
-        public int BaseDamage;   // daño a la base al llegar
+        public int Reward;       
+        public int BaseDamage;   
         public int WaypointIndex;
     }
 }

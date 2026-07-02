@@ -1,7 +1,5 @@
 // ============================================================
 //  EconomySystem.cs  —  Systems/
-//  Clase C# pura. Sin IUpdatable — solo reactivo a eventos.
-//  Implementa IEconomyService.
 // ============================================================
 
 using TowerDefense.Core;
